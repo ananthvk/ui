@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
-import { fontFiles, readOptions, themeCSS, type DesignOptions } from './theme.js'
+import { fontFiles, propsFor, readOptions, themeCSS, type DesignOptions } from './theme.js'
 
 const help = `Writes the design of a site as one CSS file, which goes after @ananthvk/ui/styles.css.
 
@@ -22,7 +22,9 @@ function run() {
   const options = { ...(v.set ? JSON.parse(v.set) : {}), ...(v.from ? { from: JSON.parse(readFileSync(v.from, 'utf8')) } : {}), ...(v.look ? { look: v.look } : {}), ...(v.accent ? { accent: v.accent } : {}), ...(v.start ? { start: v.start } : {}) } as DesignOptions
   const { design, ignored } = readOptions(options)
   if (ignored.length) fail(`Not valid: ${ignored.join(', ')}. Every setting is in https://design.ananthvk.com/schema.json`)
-  const css = `/* Written by: npx ananthvk-ui theme. Run it again instead of editing this. */\n${themeCSS(design)}`
-  if (v.out) { writeFileSync(v.out, css); console.log(`Wrote ${v.out}. Its fonts:\n${fontFiles(design).map((f) => `import '${f}'`).join('\n')}`) } else process.stdout.write(css)
+  const props = propsFor(design)
+  const also = props.length ? `/* This design also needs these, where the site uses the part: ${props.join(' ')} */\n` : ''
+  const css = `/* Written by: npx ananthvk-ui theme. Run it again instead of editing this. */\n${also}${themeCSS(design)}`
+  if (v.out) { writeFileSync(v.out, css); console.log(`Wrote ${v.out}. Its fonts:\n${fontFiles(design).map((f) => `import '${f}'`).join('\n')}${props.length ? `\nIt also needs these, where the site uses the part:\n${props.join('\n')}` : ''}`) } else process.stdout.write(css)
 }
 try { run() } catch (e) { fail(e instanceof Error ? e.message : String(e)) }

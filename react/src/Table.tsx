@@ -1,7 +1,8 @@
 'use client'
 import { Fragment, useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Button } from './Button.js'
-import { ErrorIcon, CloseIcon, DownIcon, LeftIcon, RightIcon, SearchIcon, SortIcon, UpIcon, WarningIcon, CheckIcon, MinusIcon } from './icons.js'
+import { useDesign } from './ThemeArea.js'
+import { ErrorIcon, CloseIcon, DownIcon, LeftIcon, RightIcon, SearchIcon, SortIcon, UpIcon, WarningIcon, CheckIcon, MinusIcon, SuccessIcon } from './icons.js'
 
 type Value = string | number | boolean | Date | null | undefined
 /** Where a column goes on a phone: the title, the line under it, the right side, the line under that, or hidden until the row is opened. */
@@ -69,6 +70,8 @@ export interface TableProps<R> {
   pageSize?: number
   /** Less space between rows, for long lists people work in all day. */
   dense?: boolean
+  /** In a narrow place: 'rows' are two lines that open with a press, 'labels' show everything with its name, and 'scroll' stays a table that moves sideways. The design decides when left out. */
+  narrow?: 'rows' | 'labels' | 'scroll'
   /** Keeps the head in view in a table that scrolls. Any CSS length, such as "60vh". */
   maxHeight?: string
   loading?: boolean
@@ -97,6 +100,8 @@ function Pick({ name, on, some, onChange }: { name: string; on: boolean; some?: 
 export function Table<R>(p: TableProps<R>) {
   const { columns, rows, rowKey, dense, details, actions, picked, attention } = p
   const id = useId()
+  const design = useDesign()
+  const narrow = p.narrow ?? design?.table ?? 'rows'
   const Title = `h${p.level ?? 2}` as const
   const [ownSort, setOwnSort] = useState<SortBy | null>(p.defaultSort ?? null)
   const sort = p.sort === undefined ? ownSort : p.sort
@@ -141,7 +146,7 @@ export function Table<R>(p: TableProps<R>) {
 
   // With nothing to open there is no arrow, and the actions stand in its place on a phone.
   const more = columns.some((c) => places.get(c.key) === 'more')
-  const opens = more || !!details
+  const opens = (more && narrow === 'rows') || !!details
   const width = columns.length + (picked ? 1 : 0) + (details ? 1 : 0) + (actions ? 1 : 0)
   const press = (c: Column<R>) => {
     const first = isNumber.get(c.key) ?? false // Most people look for the largest number first, and for A before Z.
@@ -154,7 +159,7 @@ export function Table<R>(p: TableProps<R>) {
   const totals = columns.some((c) => c.total !== undefined) && !nothing && !p.loading && !p.error
 
   return (
-    <section className={`av-table${p.className ? ` ${p.className}` : ''}`} data-dense={dense || undefined} data-more={more || undefined} data-opens={opens || undefined} data-picks={picked ? '' : undefined} aria-labelledby={`${id}t`} aria-busy={p.loading || undefined}>
+    <section className={`av-table${p.className ? ` ${p.className}` : ''}`} data-narrow={narrow} data-dense={dense || undefined} data-more={more || undefined} data-opens={opens || undefined} data-picks={picked ? '' : undefined} aria-labelledby={`${id}t`} aria-busy={p.loading || undefined}>
       <div className={p.hideTitle && !p.extra ? 'av-hidden' : 'av-table-top'}>
         <Title id={`${id}t`} className={p.hideTitle ? 'av-hidden' : 'av-table-title'}>{p.title}</Title>
         {p.extra}
@@ -170,7 +175,7 @@ export function Table<R>(p: TableProps<R>) {
         </div>
       )}
       <span className="av-hidden" role="status">{status}</span>
-      <div className="av-table-box" style={p.maxHeight ? ({ maxHeight: p.maxHeight, overflowY: 'auto' } as CSSProperties) : undefined} {...(p.maxHeight ? { tabIndex: 0, role: 'group', 'aria-labelledby': `${id}t` } : {})}>
+      <div className="av-table-box" style={p.maxHeight ? ({ maxHeight: p.maxHeight, overflowY: 'auto' } as CSSProperties) : undefined} {...(p.maxHeight || narrow === 'scroll' ? { tabIndex: 0, role: 'group', 'aria-labelledby': `${id}t` } : {})}>
         {/* The roles are written out, because browsers forget what a table is once its rows are laid out in another way. */}
         <table role="table" aria-labelledby={`${id}t`}>
           <thead role="rowgroup">
@@ -239,8 +244,8 @@ export function Table<R>(p: TableProps<R>) {
 }
 
 /** A word for how something is. Healthy states stay quiet, and a problem gets its colour and a symbol. */
-export function Status({ tone, children }: { tone?: 'warning' | 'error'; children: ReactNode }) {
-  return <span className={`av-status${tone ? ` av-${tone}` : ''}`}>{tone === 'warning' ? <WarningIcon /> : tone === 'error' ? <ErrorIcon /> : null}{children}</span>
+export function Status({ tone, children }: { tone?: 'success' | 'warning' | 'error' | undefined; children: ReactNode }) {
+  return <span className={`av-status${tone ? ` av-${tone}` : ''}`}>{tone === 'warning' ? <WarningIcon /> : tone === 'error' ? <ErrorIcon /> : tone === 'success' ? <SuccessIcon /> : null}{children}</span>
 }
 /** How full something is, as a number with a bar. It takes the warning colour from 85% on and the error colour at 100%. */
 export function Meter({ value, max, label }: { value: number; max: number; /** The value in words, such as "612 MB". */ label: string }) {

@@ -53,8 +53,9 @@ export function createDesign(options: DesignOptions = {}): Design {
 
 const px = (n: number) => `${n}px`
 /** Choices that aren't a single value in the system, as values the parts can use. */
-const choices = (d: Design): Record<string, string> => {
-  const sheet = d.dialog.style === 'sheet'
+const choices = (d: Design, v: Record<string, string>): Record<string, string> => {
+  const sheet = d.dialog.style === 'sheet', drawn = d.chart.bars === 'outline', line = d.icon.style === 'line'
+  const when = (yes: boolean, as = 'block') => (yes ? as : 'none')
   return {
     '--field-borders': d.field.style === 'under' ? `0 0 ${px(d.field.line)}` : px(d.field.line),
     '--sheet-place': sheet ? 'end' : 'center',
@@ -62,6 +63,28 @@ const choices = (d: Design): Record<string, string> => {
     '--sheet-radius': sheet ? `${px(d.radiusPanel)} ${px(d.radiusPanel)} 0 0` : px(d.radiusPanel),
     '--toast-top': d.toast.place === 'top' ? '20px' : 'auto',
     '--toast-bottom': d.toast.place === 'top' ? 'auto' : '20px',
+    '--icon-solid': when(!line, 'inline'),
+    '--icon-line': when(line, 'inline'),
+    '--loading-shapes': when(d.loading.style === 'shapes'),
+    '--loading-bar': when(d.loading.style === 'bar'),
+    '--loading-ring': when(d.loading.style === 'ring', 'flex'),
+    '--empty-dotted': when(d.empty === 'dotted'),
+    '--empty-drawing': when(d.empty === 'drawing'),
+    '--empty-example': when(d.empty === 'example'),
+    '--art-fill': d.art.style === 'filled' ? v['--heading']! : 'none',
+    '--chart-bar': drawn ? v['--bg']! : v['--chart-rest']!,
+    '--chart-bar-line': drawn ? `clamp(2px, ${px(d.chart.line - 1)}, 6px)` : '0px',
+    '--chart-base': drawn ? v['--chart']! : v['--chart-grid']!,
+    '--chart-end': when(d.chart.end, 'inline'),
+    // 'auto' fills only under one line that starts at zero. The chart knows that, and the stylesheet what to do with it.
+    '--chart-area-one': when(d.chart.fill !== 'never', 'inline'),
+    '--chart-area-any': when(d.chart.fill === 'always', 'inline'),
+    // Where the line under the tabs is as dark as the mark on it, the mark is thicker.
+    '--tab-mark': px(v['--line'] === v['--heading'] ? d.divider + 4 : Math.max(3, d.divider)),
+    '--meter-height': drawn ? '24px' : '12px',
+    '--meter-line': drawn ? `clamp(2px, ${px(d.chart.line - 1)}, 5px)` : '0px',
+    '--meter-gap': drawn ? '3px' : '0px',
+    '--meter-back': drawn ? 'transparent' : v['--surface-2']!,
   }
 }
 // Text follows the size its reader set in the browser. Everything else stays in px.
@@ -69,7 +92,7 @@ const text = /^--(body|small|h[1-6]|article-size|code-size|button-size|game-titl
 const rem = (v: string) => v.replaceAll('cqw', 'vw').replace(/([\d.]+)px/g, (_, n: string) => `${Number((Number(n) / 16).toFixed(4))}rem`)
 const values = (d: Design, t: Theme): Record<string, string> => ({
   'color-scheme': t ? 'dark' : 'light',
-  ...Object.fromEntries(Object.entries({ ...tokens(d, t), ...choices(d) }).map(([k, v]) => [k, text.test(k) ? rem(v as string) : (v as string)])),
+  ...Object.fromEntries(Object.entries({ ...tokens(d, t), ...choices(d, tokens(d, t) as Record<string, string>) }).map(([k, v]) => [k, text.test(k) ? rem(v as string) : (v as string)])),
 })
 const block = (selector: string, v: Record<string, string>) => `${selector} {\n${Object.entries(v).map(([k, x]) => `  ${k}: ${x};`).join('\n')}\n}`
 const names = ['light', 'dark'] as const
@@ -93,6 +116,12 @@ export function themeCSS(design: Design, scope = ':root'): string {
   out.push(`@media (prefers-reduced-motion: reduce) {\n  ${scope} { --time-quick: 0ms; --time-move: 0ms; --game-ease: 0ms; }\n}`)
   return out.join('\n') + '\n'
 }
+
+/** Choices that change what a part is made of, so a stylesheet can't make them. A Theme passes them on by itself. Next to a theme file, they are given as props. */
+export const propsFor = (d: Design): string[] => [
+  ...(d.nav === 'bar' ? [] : [`<AppFrame nav="${d.nav}">`]), ...(d.table === 'rows' ? [] : [`<Table narrow="${d.table}">`]),
+  ...(d.chart.way === 'up' ? [] : ['<BarChart way="across">']), ...(d.game.opening ? [] : ['<GameScreen opening={false}>']),
+]
 
 /** The font files a design uses, as paths in this package. Import each one. */
 export const fontFiles = (design: Design): string[] => usedFamilies(design).map((n) => `@ananthvk/ui/fonts/${n.toLowerCase().replaceAll(' ', '-')}.css`)

@@ -9,7 +9,7 @@ cd react && npm install
 npm run dev            # the example page, demo/
 npm run typecheck
 npm test               # the theme, contrast with many accents, and the check before publishing
-npm run demo && npm run test:browser   # uses every part in Chromium, with axe. CHROME_PATH picks the browser
+npm run demo && npm run test:browser   # uses every part in Chromium, with axe. CHROME_PATH picks the browser, and `-- fields phones` runs only those
 npm run build && npm run check         # what would be in the package, and whether anything private is in it
 node ../tools/sync.mjs                 # takes the newest values from https://design.ananthvk.com/library/
 ```
@@ -18,7 +18,7 @@ node ../tools/sync.mjs                 # takes the newest values from https://de
 
 - `design/`, `react/src/system/` and `react/fonts/` are copies. Never edit them here. Change the design, put its site live, then run `tools/sync.mjs`.
 - `react/src/theme.ts` turns options into a design and a design into CSS variables. `ThemeArea.tsx` does it in the browser, `cli.ts` in a file.
-- `react/src/styles/parts.css` is the look of every part. It uses only variables, so a part works in every look and accent without a rule of its own. When the looks differ in more than a value, add a variable to `choices()` in `theme.ts`.
+- `react/src/styles/parts.css` is the look of every part. It uses only variables, so a part works in every look and accent without a rule of its own. When the looks differ in more than a value, add a variable to `choices()` in `theme.ts`. When they differ in what a part is made of, read it with `useDesign()`, take a prop as well, and name that prop in `propsFor()`.
 - Behaviour comes from Base UI. Don't write keyboard or focus code that it already has.
 - Menus, dialogs and messages go into the layer of the nearest `Theme` (`useLayer()`), or they would lose its colours.
 - `parts.css` is not in a layer, so that a reset such as `* { padding: 0 }` can't break the parts.
@@ -45,5 +45,3 @@ Only when the owner says so, each time. No key or password is kept anywhere.
 3. The owner opens the package on npmjs.com, goes to Staged Packages and presses Approve. Nobody can install the version before that.
 
 Step 2 needs the action to be a trusted publisher of the package. That is set once, by the owner: `npx npm@latest trust github @ananthvk/ui --repo ananthvk/ui --file publish.yml --allow-stage-publish`. It lapses when nothing is published within two days, so do it together with a new version. Never allow `npm publish` there, because that would skip the owner.
-
-The very first version has to come from the owner's computer, because npm only trusts an action once the package exists: make the file with `npm pack` in `react/`, then `npm login` and `npm publish ./ananthvk-ui-0.1.0.tgz`.

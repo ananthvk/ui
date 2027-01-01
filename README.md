@@ -18,6 +18,10 @@ Another platform gets a folder of its own beside `react/` and reads from `design
 
 ## More pictures
 
+An app, fields, charts and a game, each in another look and accent:
+
+![The frame of an app in Drawn, charts in Quiet on a dark page, fields in Annotated and the start of a game in Full colour](pictures/more.webp)
+
 Fields, messages and buttons:
 
 ![A form with an error under one field, two notes, and buttons for messages](pictures/parts.webp)

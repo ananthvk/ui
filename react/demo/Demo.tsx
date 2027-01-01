@@ -1,170 +1,83 @@
-import { ArrowsClockwise, Bell, Database, FileArrowDown, FloppyDisk, Gear, GitBranch, Globe, Key, Plus, ShareNetwork, SquaresFour, Trash } from '@phosphor-icons/react'
-import { useEffect, useState, type FormEvent } from 'react'
-import { ask, Button, ButtonLink, Checkbox, Menu, MenuCheck, MenuChoice, MenuGroup, MenuItem, MenuLine, MenuMore, Messages, Meter, Note, say, SelectField, Status, Switch, Table, TextField, Theme, type Look } from '@ananthvk/ui'
+import { Moon, SlidersHorizontal, Sun } from '@phosphor-icons/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Button, Dialog, Messages, Search, Segments, SliderField, Theme, type DesignOptions, type Look, type SearchItem } from '@ananthvk/ui'
+import { createDesign } from '@ananthvk/ui/theme'
+import { Around } from './Around'
+import { Fields } from './Fields'
+import { Play } from './Play'
+import { Data, Reading, Says } from './Show'
 
-interface Service { id: string; name: string; address: string; state: 'ok' | 'warning' | 'error'; says: string; used: number; of: number; cpu: number; backup: string | null; hours: number }
-// Made up, only here to show the parts at work.
-const first: Service[] = [
-  { id: 'git', name: 'Git server', address: 'git.home', state: 'warning', says: 'Memory almost full', used: 612, of: 640, cpu: 3.8, backup: '2 hours ago', hours: 2 },
-  { id: 'web', name: 'Web proxy', address: 'proxy.home', state: 'ok', says: 'Running', used: 38, of: 128, cpu: 1.2, backup: '2 hours ago', hours: 2 },
-  { id: 'dns', name: 'DNS', address: 'dns.home', state: 'ok', says: 'Running', used: 82, of: 256, cpu: 0.6, backup: 'Yesterday', hours: 26 },
-  { id: 'photos', name: 'Photos', address: 'photos.home', state: 'error', says: 'Stopped', used: 0, of: 1024, cpu: 0, backup: '9 days ago', hours: 216 },
-  { id: 'notes', name: 'Notes', address: 'notes.home', state: 'ok', says: 'Running', used: 64, of: 256, cpu: 0.4, backup: 'Yesterday', hours: 26 },
-  { id: 'monitor', name: 'Monitoring', address: 'status.home', state: 'ok', says: 'Running', used: 36, of: 256, cpu: 0.3, backup: null, hours: NaN },
-  { id: 'music', name: 'Music', address: 'music.home', state: 'ok', says: 'Running', used: 212, of: 512, cpu: 2.1, backup: '3 days ago', hours: 72 },
-]
-const looks: { id: Look; name: string }[] = [{ id: 'drawn', name: 'Drawn' }, { id: 'fullColour', name: 'Full colour' }, { id: 'annotated', name: 'Annotated' }, { id: 'quiet', name: 'Quiet' }]
+const looks: { value: Look; label: string }[] = [{ value: 'drawn', label: 'Drawn' }, { value: 'fullColour', label: 'Full colour' }, { value: 'annotated', label: 'Annotated' }, { value: 'quiet', label: 'Quiet' }]
 const accents = [['#70CFFF', 'Ice blue'], ['#ADBFFF', 'Indigo'], ['#FEA1CA', 'Pink'], ['#F2B566', 'Amber'], ['#84D99C', 'Green'], ['#4CDBD6', 'Teal']] as const
-
-const later = (ms: number) => new Promise((done) => setTimeout(done, ms))
+const pages = { around: ['Around', 'App frame, Site header, Search, Tabs, Steps, Breadcrumbs, Pages'], fields: ['Fields', 'Text field, Select, Checkbox, Switch, Time zone search, Number, Slider, One of a few, File, Colour, Button, Menu'], data: ['Data', 'Table, Line chart, Bar chart, Meters'], messages: ['Messages', 'Note, Message, Question, Dialog, Tip, Label, Progress, Loading, Empty screen'], reading: ['Reading', 'Article, Code, Quote, Keys, Questions, Panel'], game: ['Game', 'Game menu'] } as const
+type Page = keyof typeof pages
 
 export function Demo() {
   const asked = new URLSearchParams(location.search)
   const [look, setLook] = useState<Look>((asked.get('look') as Look) ?? 'drawn')
   const [accent, setAccent] = useState(asked.get('accent') ?? '#70CFFF')
   const [mode, setMode] = useState<'light' | 'dark'>((asked.get('mode') as 'light') ?? 'light')
+  const [page, setPage] = useState<Page>(asked.get('page')! in pages ? (asked.get('page') as Page) : 'around')
+  const [own, setOwn] = useState<DesignOptions>(() => { try { return JSON.parse(asked.get('set') ?? '{}') as DesignOptions } catch { return {} } })
+  const design = useMemo(() => ({ ...own, look, accent }), [own, look, accent])
   useEffect(() => {
-    try { history.replaceState(null, '', `?${new URLSearchParams({ look, accent, mode })}`) } catch { /* Not allowed in every frame. */ }
-  }, [look, accent, mode])
+    try { const q = new URLSearchParams(location.search); for (const [k, v] of Object.entries({ look, accent, mode, page })) q.set(k, v); history.replaceState(null, '', `?${q}`) } catch { /* Not allowed in every frame. */ }
+  }, [look, accent, mode, page])
+  const nav = useRef<HTMLElement>(null)
+  useEffect(() => { const bar = nav.current, now = bar?.querySelector<HTMLElement>('[aria-current]'); if (bar && now) bar.scrollLeft = now.offsetLeft - (bar.clientWidth - now.clientWidth) / 2 }, [page])
+  const go = (p: Page) => { setPage(p); scrollTo({ top: 0, behavior: 'instant' }) }
+  const find: SearchItem[] = [
+    ...Object.entries(pages).flatMap(([id, [name, parts]]) => [{ title: name, hint: 'Page', first: true, run: () => go(id as Page) }, ...parts.split(', ').map((title) => ({ title, hint: name, run: () => go(id as Page) }))]),
+    ...looks.map((l) => ({ title: `Use the look ${l.label}`, hint: 'Action', words: 'theme style', run: () => setLook(l.value) })),
+    { title: mode === 'light' ? 'Switch to dark' : 'Switch to light', hint: 'Action', words: 'theme mode', run: () => setMode(mode === 'light' ? 'dark' : 'light') },
+  ]
   return (
-    <Theme design={{ look, accent }} mode={mode} className="demo">
-      <header className="bar">
-        <strong>@ananthvk/ui</strong>
-        <div className="av-segments" role="group" aria-label="Look">{looks.map((l) => <button key={l.id} type="button" aria-pressed={look === l.id} onClick={() => setLook(l.id)}>{l.name}</button>)}</div>
-        <div className="accents" role="group" aria-label="Accent">
-          {accents.map(([c, n]) => <button key={c} type="button" aria-label={n} title={n} aria-pressed={accent.toUpperCase() === c} onClick={() => setAccent(c)}><i style={{ background: c }} /></button>)}
-          <label title="Any colour"><input type="color" aria-label="Any colour" value={accent.toLowerCase()} onChange={(e) => setAccent(e.target.value.toUpperCase())} /></label>
+    <Theme design={design} mode={mode} className="demo">
+      <header className="top">
+        <div className="bar">
+          <strong>@ananthvk/ui</strong>
+          <div className="row">
+            <Search items={find} placeholder="Find a component" />
+            <Button iconOnly icon={mode === 'light' ? <Moon weight="bold" /> : <Sun weight="bold" />} onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? 'Switch to dark' : 'Switch to light'}</Button>
+            <More look={look} own={own} setOwn={setOwn} />
+          </div>
         </div>
-        <div className="av-segments" role="group" aria-label="Theme">{(['light', 'dark'] as const).map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>{m === 'light' ? 'Light' : 'Dark'}</button>)}</div>
+        <div className="bar">
+          <Segments label="Look" hideLabel value={look} onValueChange={(l) => { setLook(l); setOwn({}) }} options={looks} />
+          <div className="accents" role="group" aria-label="Accent">
+            {accents.map(([c, n]) => <button key={c} type="button" aria-label={n} title={n} aria-pressed={accent.toUpperCase() === c} onClick={() => setAccent(c)}><i style={{ background: c }} /></button>)}
+            <label title="Any colour"><input type="color" aria-label="Any colour" value={accent.toLowerCase()} onChange={(e) => setAccent(e.target.value.toUpperCase())} /></label>
+          </div>
+        </div>
       </header>
-      <main>
-        <Services />
-        <div className="two">
-          <div><h2>Field</h2><Form /></div>
-          <div className="stack"><h2>Message</h2><Talk /></div>
-        </div>
-        <section><h2>Button</h2><Buttons /></section>
-        <section><h2>Menu</h2><Menus /></section>
-      </main>
+      <nav ref={nav} className="pages" aria-label="Components">{Object.entries(pages).map(([id, [name]]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => go(id as Page)}>{name}</button>)}</nav>
+      <main key={page}>{{ around: <Around find={find} />, fields: <Fields />, data: <Data />, messages: <Says />, reading: <Reading />, game: <Play /> }[page]}</main>
       <Messages />
     </Theme>
   )
 }
 
-function Services() {
-  const [rows, setRows] = useState(first)
-  const remove = async (gone: Service[], after?: () => void) => {
-    const names = gone.length === 1 ? gone[0]!.name : `${gone.length} services`
-    if (!(await ask({ title: `Delete ${names}?`, text: 'Its settings and backups will be gone for good.', action: 'Delete', safe: 'Keep' }))) return
-    setRows((r) => r.filter((x) => !gone.includes(x)))
-    after?.()
-    say(`${names} deleted`)
-  }
-  const restart = (which: Service[]) => say(which.length === 1 ? `${which[0]!.name} is restarting` : `${which.length} services are restarting`, { undo: () => say('Restart cancelled') })
+/** Some of the settings, live. Every other one in the design works the same way. */
+function More({ look, own, setOwn }: { look: Look; own: DesignOptions; setOwn: (d: DesignOptions) => void }) {
+  const d = createDesign({ ...own, look })
+  const put = (more: DesignOptions) => setOwn({ ...own, ...more })
+  const of = <const O extends readonly (readonly [string, string])[]>(...o: O) => o.map(([value, label]) => ({ value: value as O[number][0], label }))
   return (
-    <section>
-      <h1>Table</h1>
-      <Table
-        title="Services" rows={rows} rowKey={(s) => s.id} defaultSort={{ key: 'memory', down: true }} search="Name, address or state"
-        filters={[{ label: 'Needs attention', keep: (s) => s.state !== 'ok' }]}
-        attention={(s) => s.state !== 'ok' && s.state}
-        extra={<Button kind="main" icon={<Plus weight="bold" />} onClick={() => say('This is only an example, so nothing was added')}>Add service</Button>}
-        columns={[
-          { key: 'name', label: 'Service', value: (s) => `${s.name} ${s.address}`, cell: (s) => <>{s.name}<small>{s.address}</small></>, total: (r) => `${r.length} services` },
-          { key: 'says', label: 'Status', cell: (s) => <Status tone={s.state === 'ok' ? undefined : s.state}>{s.says}</Status> },
-          { key: 'memory', label: 'Memory', value: (s) => s.used, cell: (s) => <Meter value={s.used} max={s.of} label={`${s.used} MB`} />, total: (r) => `${r.reduce((n, s) => n + s.used, 0).toLocaleString()} MB` },
-          { key: 'cpu', label: 'CPU', cell: (s) => `${s.cpu.toFixed(1)}%`, total: (r) => `${r.reduce((n, s) => n + s.cpu, 0).toFixed(1)}%` },
-          { key: 'backup', label: 'Last backup', value: (s) => s.hours, cell: (s) => s.backup, number: true, phone: 'more' },
-        ]}
-        rowName={(s) => s.name}
-        picked={(some, clear) => <><Button icon={<ArrowsClockwise weight="bold" />} onClick={() => { restart(some); clear() }}>Restart</Button><Button kind="danger" icon={<Trash weight="bold" />} onClick={() => remove(some, clear)}>Delete</Button></>}
-        actions={(s) => (
-          <Menu dots label={`Actions for ${s.name}`}>
-            <MenuItem icon={<ArrowsClockwise weight="bold" />} onClick={() => restart([s])}>{s.state === 'error' ? 'Start' : 'Restart'}</MenuItem>
-            <MenuItem icon={<Database weight="bold" />} onClick={() => say(`Backing up ${s.name}`)}>Back up now</MenuItem>
-            <MenuItem icon={<Gear weight="bold" />} onClick={() => say('Settings are not part of this example')}>Settings</MenuItem>
-            <MenuLine />
-            <MenuItem danger icon={<Trash weight="bold" />} onClick={() => remove([s])}>Delete</MenuItem>
-          </Menu>
-        )}
-      />
-    </section>
-  )
-}
-
-function Form() {
-  const [name, setName] = useState('Git server')
-  const [port, setPort] = useState('70000')
-  const [tried, setTried] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const bad = !(Number.isInteger(Number(port)) && Number(port) > 0 && Number(port) < 65536)
-  const send = async (e: FormEvent) => {
-    e.preventDefault()
-    setTried(true)
-    if (bad || !name) return void document.querySelector<HTMLElement>('.form [aria-invalid="true"]')?.focus()
-    setBusy(true)
-    await later(1400)
-    setBusy(false)
-    say('Saved in this example', { tone: 'success' })
-  }
-  return (
-    <form className="form" onSubmit={send} noValidate>
-      <TextField label="Name" value={name} onValueChange={setName} error={tried && !name && 'Give it a name.'} autoComplete="off" />
-      <div className="pair">
-        <SelectField label="Group" defaultValue="home" options={[{ value: 'home', label: 'Home' }, { value: 'web', label: 'Websites' }, { value: 'lab', label: 'Experiments' }]} />
-        <TextField label="Port" value={port} onValueChange={setPort} inputMode="numeric" error={tried && bad && 'Use 1 to 65535.'} autoComplete="off" />
+    <Dialog size="wide" title="Change the design" text="A few of the settings, to see that every component follows. Choosing another look clears them." trigger={<Button iconOnly icon={<SlidersHorizontal weight="bold" />}>Change the design</Button>} buttons={(close) => <><Button onClick={() => setOwn({})}>Back to the look</Button><Button kind="main" onClick={close}>Done</Button></>}>
+      <div className="settings">
+        <SliderField label="Corners" exact unit="px" max={32} value={d.radius} onValueChange={(v) => put({ radius: v, radiusPanel: v, radiusSmall: Math.round(v * 0.6) })} />
+        <SliderField label="Lines" exact unit="px" min={1} max={6} value={d.divider} onValueChange={(v) => put({ divider: v })} />
+        <SliderField label="Base of buttons" exact unit="px" max={10} value={d.button.base} onValueChange={(v) => put({ button: { ...own.button, base: v } })} />
+        <SliderField label="Text size" exact unit="px" min={14} max={22} value={d.body} onValueChange={(v) => put({ body: v })} />
+        <Segments wrap label="Navigation" value={d.nav} onValueChange={(nav) => put({ nav })} options={of(['bar', 'Bar or sidebar'], ['top', 'Top'])} />
+        <Segments wrap label="Fields" value={d.field.style} onValueChange={(style) => put({ field: { ...own.field, style } })} options={of(['outline', 'Outline'], ['set', 'Set in'], ['soft', 'Soft'], ['under', 'Line'])} />
+        <Segments wrap label="Questions on a phone" value={d.dialog.style} onValueChange={(style) => put({ dialog: { ...own.dialog, style } })} options={of(['sheet', 'Sheet'], ['box', 'Box'])} />
+        <Segments wrap label="Table on a phone" value={d.table} onValueChange={(table) => put({ table })} options={of(['rows', 'Two lines'], ['labels', 'All facts'], ['scroll', 'Sideways'])} />
+        <Segments wrap label="Bars" value={d.chart.bars} onValueChange={(bars) => put({ chart: { ...own.chart, bars } })} options={of(['outline', 'Outline'], ['solid', 'Solid'])} />
+        <Segments wrap label="Loading" value={d.loading.style} onValueChange={(style) => put({ loading: { ...own.loading, style } })} options={of(['shapes', 'Shapes'], ['bar', 'Bar'], ['ring', 'Ring'])} />
+        <Segments wrap label="Empty screens" value={d.empty} onValueChange={(empty) => put({ empty })} options={of(['dotted', 'Dotted'], ['drawing', 'Drawing'], ['example', 'Example'], ['words', 'Words'])} />
+        <Segments wrap label="Panels" value={d.surfaces} onValueChange={(surfaces) => put({ surfaces })} options={of(['flat', 'Flat'], ['border', 'Line'], ['shadow', 'Shadow'])} />
       </div>
-      <TextField label="Memory limit" defaultValue="640" after="MB" inputMode="numeric" hint="It restarts when it goes over this." autoComplete="off" />
-      <TextField label="Notes" optional lines={3} placeholder="What is it for?" />
-      <div><Checkbox label="Back up every night" defaultChecked /><Switch label="Send alerts" defaultChecked /></div>
-      <div className="row"><Button kind="main" type="submit" busy={busy} busyLabel="Saving">Save service</Button><Button onClick={() => { setName('Git server'); setPort('3000') }}>Reset</Button></div>
-    </form>
-  )
-}
-
-function Talk() {
-  const [open, setOpen] = useState(true)
-  return <>
-    <Note tone="warning" title="Git server is almost out of memory" action={<Button onClick={() => say('The limit is 1 GB now', { undo: () => say('Back to 640 MB') })}>Raise the limit to 1 GB</Button>}>It uses 612 of 640 MB and will restart when it runs out.</Note>
-    {open && <Note title="Backups run at 02:00" onClose={() => setOpen(false)}>Choose another time in the settings.</Note>}
-    <div className="row">
-      <Button onClick={() => say('Backup deleted', { undo: () => say('Backup restored') })}>With undo</Button>
-      <Button onClick={() => say('Could not reach photos.home. Check that it is on.', { tone: 'error' })}>Error</Button>
-      <Button kind="danger" onClick={async () => { if (await ask({ title: 'Delete this backup?', text: 'The copy from 30 December will be gone for good.', action: 'Delete', safe: 'Keep' })) say('Nothing was deleted, this is an example') }}>Delete backup</Button>
-    </div>
-  </>
-}
-
-function Buttons() {
-  return (
-    <div className="stack">
-      <div className="states">
-        {([['main', 'Save'], ['plain', 'Cancel'], ['danger', 'Delete']] as const).map(([k, n]) => [
-          <Button key={k} kind={k}>{n}</Button>, <Button key={`${k}f`} kind={k} className="av-focused" tabIndex={-1}>{n}</Button>, <Button key={`${k}b`} kind={k} busy>{n}</Button>, <Button key={`${k}d`} kind={k} disabled>{n}</Button>,
-        ])}
-        <small>Normal</small><small>Focused</small><small>Working</small><small>Disabled</small>
-      </div>
-      <div className="row"><Button icon={<FloppyDisk weight="bold" />}>Save a copy</Button><Button iconOnly icon={<Gear weight="bold" />}>Settings</Button><ButtonLink kind="quiet" href="#button">Skip this step</ButtonLink></div>
-    </div>
-  )
-}
-
-function Menus() {
-  const [view, setView] = useState<'list' | 'grid'>('list')
-  const [ping, setPing] = useState(true)
-  return (
-    <div className="row">
-      <Menu label="New" kind="main" icon={<Plus weight="bold" />}>
-        <MenuItem icon={<Globe weight="bold" />} keys="Ctrl J" onClick={() => say('Website')}>Website</MenuItem>
-        <MenuItem icon={<GitBranch weight="bold" />} onClick={() => say('Repository')}>Repository</MenuItem>
-        <MenuItem icon={<Key weight="bold" />} disabled>Access key</MenuItem>
-        <MenuMore label="From a file" icon={<FileArrowDown weight="bold" />}><MenuItem onClick={() => say('JSON')}>JSON</MenuItem><MenuItem onClick={() => say('CSV')}>CSV</MenuItem></MenuMore>
-      </Menu>
-      <Menu label="View" icon={<SquaresFour weight="bold" />}>
-        <MenuChoice label="Show as" value={view} onValueChange={setView} options={[{ value: 'list', label: 'List' }, { value: 'grid', label: 'Grid' }]} />
-        <MenuLine />
-        <MenuGroup label="Also show"><MenuCheck checked={ping} onCheckedChange={setPing} icon={<Bell weight="bold" />}>Alerts</MenuCheck><MenuCheck icon={<ShareNetwork weight="bold" />}>Network</MenuCheck></MenuGroup>
-      </Menu>
-    </div>
+    </Dialog>
   )
 }

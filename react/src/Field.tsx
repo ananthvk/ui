@@ -17,15 +17,15 @@ export interface FieldWords {
   optional?: boolean
   className?: string
 }
-const Words = ({ label, optional }: Pick<FieldWords, 'label' | 'optional'>) => <>{label}{optional && <span className="av-optional"> (optional)</span>}</>
-function Below({ hint, error }: Pick<FieldWords, 'hint' | 'error'>) {
+export const Words = ({ label, optional }: Pick<FieldWords, 'label' | 'optional'>) => <>{label}{optional && <span className="av-optional"> (optional)</span>}</>
+export function Below({ hint, error }: Pick<FieldWords, 'hint' | 'error'>) {
   return <>
     {hint && <Base.Description className="av-hint">{hint}</Base.Description>}
     {/* The box is always there, so that a screen reader says a message that appears in it. */}
     <div className="av-problem-box" aria-live="polite">{error && <Base.Error match className="av-problem"><ErrorIcon /><span>{error}</span></Base.Error>}</div>
   </>
 }
-const field = (className?: string) => `av-field${className ? ` ${className}` : ''}`
+export const field = (className?: string) => `av-field${className ? ` ${className}` : ''}`
 
 type Input = Omit<ComponentPropsWithRef<'input'>, 'className' | 'children' | 'defaultValue' | 'value'>
 export interface TextFieldProps extends FieldWords, Input {
