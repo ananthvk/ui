@@ -77,26 +77,15 @@ export interface SayOptions {
   /** Seconds. 0 stays until it is closed. Errors stay by themselves. */
   seconds?: number
 }
-const manager = Toast.createToastManager<{ tone?: Tone }>()
-/** Shows a short message for a few seconds. It works anywhere in the code, as long as <Messages /> is on the page. Returns a function that takes it away. */
-export function say(words: ReactNode, { tone, undo, action, seconds }: SayOptions = {}): () => void {
-  const button = undo ? { label: 'Undo', run: undo } : action
-  const timeout = seconds === undefined ? (tone === 'error' ? 0 : undefined) : seconds * 1000
-  const id: string = manager.add({
-    title: words, data: { tone }, priority: tone === 'error' ? 'high' : 'low', ...(timeout === undefined ? {} : { timeout }),
-    ...(button ? { actionProps: { children: button.label, onClick: () => { button.run(); manager.close(id) } } } : {}),
-  })
-  return () => manager.close(id)
-}
-
 type Asked = ConfirmWords & { answer: (yes: boolean) => void }
-let show: ((q: Asked) => void) | undefined
-/** Asks and waits: if (await ask({ title: 'Delete this backup?', action: 'Delete' })) … It needs <Messages /> on the page. */
-export const ask = (words: ConfirmWords): Promise<boolean> => new Promise((answer) => {
-  if (show) return show({ ...words, answer })
-  console.error('@ananthvk/ui: ask() needs <Messages /> on the page. Nothing was asked, so the answer is no.')
-  answer(false)
-})
+type Say = (words: ReactNode, options?: SayOptions) => () => void
+type Ask = (words: ConfirmWords) => Promise<boolean>
+export interface MessagesProps {
+  /** 'inline' shows messages where this stands in the page, and not over it. The design decides when left out. */
+  place?: 'inline' | 'over'
+  /** What screen readers call the place where they show. Only needed when a page has more than one. */
+  label?: string
+}
 
 function Shown() {
   const { toasts } = Toast.useToastManager<{ tone?: Tone }>()
@@ -106,26 +95,59 @@ function Shown() {
         {t.data?.tone && t.data.tone !== 'info' && icons[t.data.tone]}
         <Toast.Title className="av-toast-words" render={<div />} />
         {t.actionProps && <Toast.Action className="av-toast-button" />}
-        {(t.timeout === 0 || !t.actionProps) && <Toast.Close className="av-toast-button av-toast-close" aria-label="Close"><CloseIcon /></Toast.Close>}
+        {(t.timeout === 0 || !t.actionProps) && <Toast.Close className="av-toast-button av-toast-close" aria-label="Close" aria-hidden={false}><CloseIcon /></Toast.Close>}
       </Toast.Content>
     </Toast.Root>
   ))
 }
-/** Put this once inside the Theme, or once on the page. say() and ask() show up here. */
-export function Messages() {
-  const layer = useLayer()
-  const design = useDesign()
-  const [asked, setAsked] = useState<Asked | null>(null)
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    const mine = (q: Asked) => { setAsked((before) => { before?.answer(false); return q }); setOpen(true) }
-    show = mine
-    return () => { if (show === mine) show = undefined }
-  }, [])
-  return <>
-    <Toast.Provider toastManager={manager} timeout={(design?.toast.seconds ?? 6) * 1000} limit={3}>
-      <Toast.Portal container={layer}><Toast.Viewport className="av-toasts"><Shown /></Toast.Viewport></Toast.Portal>
-    </Toast.Provider>
-    {asked && <Confirm {...asked} open={open} onOpenChange={(o) => { setOpen(o); if (!o) asked.answer(false) }} onConfirm={() => asked.answer(true)} />}
-  </>
+
+/**
+ * A say, an ask and a Messages that belong together, and hear nothing from the others. For a page with two areas that
+ * each show their own messages, such as an editor and its preview. Most sites need only the ready ones.
+ */
+export function createMessages(): { say: Say; ask: Ask; Messages: (props: MessagesProps) => ReactNode } {
+  const manager = Toast.createToastManager<{ tone?: Tone }>()
+  let show: ((q: Asked) => void) | undefined
+  const say: Say = (words, { tone, undo, action, seconds } = {}) => {
+    const button = undo ? { label: 'Undo', run: undo } : action
+    const timeout = seconds === undefined ? (tone === 'error' ? 0 : undefined) : seconds * 1000
+    const id: string = manager.add({
+      title: words, data: { tone }, priority: tone === 'error' ? 'high' : 'low', ...(timeout === undefined ? {} : { timeout }),
+      ...(button ? { actionProps: { children: button.label, onClick: () => { button.run(); manager.close(id) } } } : {}),
+    })
+    return () => manager.close(id)
+  }
+  const ask: Ask = (words) => new Promise((answer) => {
+    if (show) return show({ ...words, answer })
+    console.error('@ananthvk/ui: ask() needs <Messages /> on the page. Nothing was asked, so the answer is no.')
+    answer(false)
+  })
+  function Messages({ place, label }: MessagesProps) {
+    const layer = useLayer()
+    const design = useDesign()
+    const [asked, setAsked] = useState<Asked | null>(null)
+    const [open, setOpen] = useState(false)
+    useEffect(() => {
+      const mine = (q: Asked) => { setAsked((before) => { before?.answer(false); return q }); setOpen(true) }
+      show = mine
+      return () => { if (show === mine) show = undefined }
+    }, [])
+    const inline = (place ?? design?.toast.place) === 'inline'
+    const view = <Toast.Viewport {...(label && { 'aria-label': label })} className="av-toasts" data-inline={inline || undefined}><Shown /></Toast.Viewport>
+    return <>
+      <Toast.Provider toastManager={manager} timeout={(design?.toast.seconds ?? 6) * 1000} limit={3}>
+        {inline ? view : <Toast.Portal container={layer}>{view}</Toast.Portal>}
+      </Toast.Provider>
+      {asked && <Confirm {...asked} open={open} onOpenChange={(o) => { setOpen(o); if (!o) asked.answer(false) }} onConfirm={() => asked.answer(true)} />}
+    </>
+  }
+  return { say, ask, Messages }
 }
+
+const ready = createMessages()
+/** Shows a short message for a few seconds. It works anywhere in the code, as long as <Messages /> is on the page. Returns a function that takes it away. */
+export const say = ready.say
+/** Asks and waits: if (await ask({ title: 'Delete this backup?', action: 'Delete' })) … It needs <Messages /> on the page. */
+export const ask = ready.ask
+/** Put this once inside the Theme, or once on the page. say() and ask() show up here. */
+export const Messages = ready.Messages

@@ -53,6 +53,11 @@ describe('the stylesheet', () => {
     expect(themeCSS(createDesign({ themes: 'light' }))).not.toContain('data-theme')
   })
   it('follows the device when asked', () => expect(themeCSS(createDesign({ start: 'device' }))).toContain('prefers-color-scheme: dark'))
+  it('measures large text by the window, or by the area that stands for a screen', () => {
+    const d = createDesign()
+    expect(themeCSS(d)).not.toContain('cqw')
+    expect(themeCSS(d, '.a', true)).toMatch(/--h1: [^;]*cqw/)
+  })
   it('keeps text in rem', () => expect(themeCSS(createDesign())).toMatch(/--body: 1\.125rem;[\s\S]*--button-size: 1rem;/))
 })
 
@@ -114,5 +119,6 @@ describe('what the parts work out', () => {
   it('says which choices need a prop next to a theme file', () => {
     expect(propsFor(createDesign())).toEqual([])
     expect(propsFor(createDesign({ table: 'scroll', nav: 'top' }))).toEqual(['<AppFrame nav="top">', '<Table narrow="scroll">'])
+    expect(propsFor(createDesign({ toast: { place: 'inline' } }))).toEqual(['<Messages place="inline">'])
   })
 })

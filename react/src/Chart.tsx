@@ -81,7 +81,9 @@ export function LineChart({ title, unit, labels, series, format = plain, from, t
   const right = several ? Math.ceil(wide(series.map((s) => s.name))) + 20 : 8
   const X = (i: number) => left + (i / Math.max(1, last)) * (width - left - right)
   const Y = (v: number) => FOOT - ((v - scale.from) / (scale.to - scale.from)) * (FOOT - TOP)
-  const every = Math.ceil(labels.length / Math.max(2, Math.floor((width - left - right) / (wide([...labels]) + 28))))
+  const least = Math.ceil(labels.length / Math.max(2, Math.floor((width - left - right) / (wide([...labels]) + 28))))
+  // A few more apart when that way the last one gets its label too, so a day reads 0:00 to 24:00.
+  const every = Array.from({ length: Math.floor(least / 2) + 1 }, (_, i) => least + i).find((n) => (labels.length - 1) % n === 0) ?? least
   const path = (v: readonly (number | null)[]) => v.map((n, i) => (real(n) ? `${real(v[i - 1]) ? 'L' : 'M'}${X(i)} ${Y(n)}` : '')).join('')
   // Each stretch between two gaps is filled by itself.
   const area = (v: readonly (number | null)[]) => v.map((n, i) => (real(n) ? `${real(v[i - 1]) ? 'L' : `M${X(i)} ${FOOT}L`}${X(i)} ${Y(n)}${real(v[i + 1]) ? '' : `L${X(i)} ${FOOT}z`}` : '')).join('')

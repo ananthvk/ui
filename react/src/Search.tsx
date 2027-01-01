@@ -78,7 +78,8 @@ export function Search({ items, placeholder = 'Search', button = 'words', open, 
     const key = (e: KeyboardEvent) => {
       // A text editor that already used Ctrl K keeps it, and another open dialog stays in front.
       if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return
-      if (!isOpen.current && document.querySelector('[role=dialog], [role=alertdialog], dialog:modal')) return
+      // A message counts as a dialog too, but nothing is behind it.
+      if (!isOpen.current && document.querySelector(':is([role=dialog], [role=alertdialog]):not(.av-toast), dialog:modal')) return
       e.preventDefault()
       toggle.current()
     }

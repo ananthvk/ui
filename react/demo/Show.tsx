@@ -1,8 +1,9 @@
 import { ArrowsClockwise, Database, Gear, Plus, Trash } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import { Article, ask, BarChart, Button, Checkbox, Code, Dialog, Empty, Folds, Keys, LineChart, Loading, Menu, MenuItem, MenuLine, Meter, Meters, Note, Panel, Progress, Quote, say, SelectField, Status, Table, Tag, TextField, Tip } from '@ananthvk/ui'
+import { Article, ask, BarChart, Button, Checkbox, Code, createMessages, Dialog, Empty, Folds, Keys, LineChart, Loading, Menu, MenuItem, MenuLine, Meter, Meters, Note, Panel, Progress, Quote, say, SelectField, Status, Table, Tag, TextField, Theme, Tip, useDesign } from '@ananthvk/ui'
 import { code, hours, latency, memory, requests, sent, weeks } from './data'
 
+const phone = createMessages()
 interface Service { id: string; name: string; address: string; state: 'ok' | 'warning' | 'error'; says: string; used: number; of: number; cpu: number; backup: string | null; hours: number }
 const first: Service[] = [
   { id: 'git', name: 'Git server', address: 'git.home', state: 'warning', says: 'Memory almost full', used: 612, of: 640, cpu: 3.8, backup: '2 hours ago', hours: 2 },
@@ -87,6 +88,7 @@ export function Says() {
   const [open, setOpen] = useState(true)
   const [round, setRound] = useState(0)
   const [done, setDone] = useState(64)
+  const design = useDesign()
   const [tags, setTags] = useState(['Website', 'Home', 'Nightly'])
   useEffect(() => { if (done >= 100) return; const t = setTimeout(() => setDone(done + 1), 900); return () => clearTimeout(t) }, [done])
   return <>
@@ -114,6 +116,18 @@ export function Says() {
       <section className="stack"><h2>Progress</h2><Progress label="Copying 31 December" value={done} /><Progress label="Looking for changes" /></section>
       <section className="stack"><h2>Loading</h2><div className="room"><Loading key={round} label="Loading backups" /></div><Button onClick={() => setRound(round + 1)}>Show again</Button></section>
     </div>
+    <section className="stack">
+      <h2>A screen in a page</h2>
+      <p className="about">For a preview. What opens in it stays in it, and it is laid out as on a phone because it is that narrow.</p>
+      <Theme inside design={design && { from: design }} className="phone" role="group" aria-label="Example screen">
+        <div className="stack">
+          <b>Photos</b><p>1,204 pictures, 8.1 GB</p>
+          <Button onClick={() => phone.say('Album shared')}>Share album</Button>
+          <Button kind="danger" onClick={async () => { if (await phone.ask({ title: 'Delete this album?', text: 'The pictures in it stay.', action: 'Delete', safe: 'Keep' })) phone.say('Album deleted') }}>Delete album</Button>
+        </div>
+        <phone.Messages place="over" label="Messages in the example screen" />
+      </Theme>
+    </section>
     <section><h2>Nothing there yet</h2><Empty level={3} title="No backups yet" text="Backups run every night once you choose a folder." action={<Button kind="main" onClick={() => say('This is only an example')}>Choose a folder</Button>} example={['31 December, 1.2 GB', '30 December, 1.2 GB']} /></section>
   </>
 }

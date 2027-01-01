@@ -37,6 +37,7 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 </Theme>
 ```
 
+- `<Theme inside>` is for a part of a page that stands for a whole screen, such as a preview. Dialogs and messages stay in it, and the phone layouts follow its width and not the window's.
 - `look` is `drawn` (the default), `fullColour`, `annotated` or `quiet`. Mix them with `{ colour: 'quiet', lettering: 'annotated', shape: 'drawn' }`. Use one for a whole site. Drawn suits most, Quiet suits screens full of data, Full colour something loud, and Annotated long technical explanations.
 - `accent` is the one accent. Every other colour is worked out from it and stays readable. Never add a second.
 - Every setting of the editor works, in `design`, in `--set` and in a file saved there with Project JSON (`from` or `--from`). They are listed in https://design.ananthvk.com/schema.json. Wrong ones are left out and named in the console.
@@ -140,7 +141,7 @@ Before you finish, make each one happen: turn the network off in the browser, le
 
 **Menu** with `MenuItem` (`onClick` or `href`, `icon`, `keys`, `danger`, `disabled`), `MenuLine`, `MenuGroup`, `MenuCheck`, `MenuChoice` and `MenuMore`. What deletes comes last, after a line.
 
-**say, ask, Note, Confirm, Messages.** `say()` and `ask()` work in any code, not only in components, as long as `<Messages />` is on the page. `say(words, { tone, undo, action, seconds })` returns a function that takes the message away. `ask({ title, text, action, safe, danger })` gives true or false. `Confirm` is the same question as a component, for a deletion that takes a while: when `onConfirm` fails, it stays open and says so.
+**say, ask, Note, Confirm, Messages.** `say()` and `ask()` work in any code, not only in components, as long as `<Messages />` is on the page. `say(words, { tone, undo, action, seconds })` returns a function that takes the message away. `ask({ title, text, action, safe, danger })` gives true or false. `<Messages place="inline">` shows messages in the page where it stands. `createMessages()` gives a `say`, `ask` and `Messages` of their own, for a page with two areas that each speak for themselves, such as an editor beside its preview. Give each its own `label` for screen readers. `Confirm` is the same question as a component, for a deletion that takes a while: when `onConfirm` fails, it stays open and says so.
 
 **Table.** Order, search, filters, picking, actions, details, totals, pages, loading, failing and empty are built in. In a narrow place each row becomes two lines and opens with a press, so don't build a second list for phones.
 
@@ -169,7 +170,7 @@ Before you finish, make each one happen: turn the network off in the browser, le
 
 **RadioField, Segments, SearchSelect.** `options` with `value` and `label`, and `value`, `defaultValue` and `onValueChange`. RadioField is a plain list. `kind="boxes"` frames answers that need a line of help (`hint`), and `kind="tiles"` puts one important choice side by side with large icons. Segments has `wrap` for longer words or more than five, and `count`.
 
-**NumberField, SliderField, FileField, ColourField.** `min`, `max`, `step`, and `after="copies"` or `unit=" MB/s"`. SliderField runs `onDone` once it is let go, for saving. FileField is a real file input, so it is sent with its form, and `onFiles` gives the files. ColourField takes and gives `#rrggbb`.
+**NumberField, SliderField, FileField, ColourField.** `min`, `max`, `step`, and `after="copies"` or `unit=" MB/s"`. SliderField runs `onDone` once it is let go, for saving. FileField is a real file input, so it is sent with its form, and `onFiles` gives the files. ColourField takes and gives `#rrggbb`, and `noWheel` leaves out its wheel.
 
 FileField also takes `maxSize` in MB. It names the file that is too large or of the wrong kind.
 

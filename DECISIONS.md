@@ -30,6 +30,18 @@ Newest last. What was chosen and why, where the code can't show it.
 - **The sliders of the colour wheel stand outside its field.** Inside, Base UI gave all three the name of the last one.
 - **Code is coloured with one short pattern** and not a full highlighter. It knows comments, strings, numbers and common words. Anything else can be given as `children`.
 
+## 0.3.0, 2 January 2027
+
+The design site itself is now built from this package. What it needed and a site could not do:
+
+- **`<Theme inside>`** makes a part of a page stand for a screen. Media queries only know the window, so the phone rules are there twice, once by the window and once by the area. Everything else, which is most parts, already went by its own width.
+- **`createMessages()`** gives an area its own messages and questions. One shared list put the messages of a preview in the editor around it.
+- **Messages can stand in the page** (`place="inline"`), because the design has that setting. It changes where the element is, so it is a prop too.
+- **Ctrl K works while a message shows.** A message is a dialog to screen readers, and the shortcut waited for every dialog.
+- **A slider says why a number moved back** when someone types one that is too large or too small.
+- **The actions of a row may be a word on a phone.** The place beside the row was made for three dots only, and "Delete" stood outside it.
+- **The labels under a chart reach its end** when a slightly wider step makes that possible, so a day reads 0:00 to 24:00.
+
 ## Publishing
 
 - **Merging a higher version is the release.** The action tests, packs and hands it to npm. It does nothing when npm already has that version.

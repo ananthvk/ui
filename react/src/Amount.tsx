@@ -57,6 +57,8 @@ export interface SliderFieldProps extends Range {
 export function SliderField({ label, value, defaultValue, onValueChange, onDone, min = 0, max = 100, step = 1, unit = '', exact, disabled, name, hint, className }: SliderFieldProps) {
   const [own, setOwn] = useState(defaultValue ?? min)
   const now = value ?? own
+  const [over, setOver] = useState('')
+  const most = `${max} is the most it can be.`
   const put = (v: number) => { setOwn(v); onValueChange?.(v) }
   return (
     <div className={`${field(className)} av-slider`}>
@@ -66,10 +68,12 @@ export function SliderField({ label, value, defaultValue, onValueChange, onDone,
         <Slider.Control className="av-slider-control"><Slider.Track className="av-slider-track"><Slider.Indicator className="av-slider-part" /><Slider.Thumb className="av-slider-thumb" getAriaValueText={(_, v) => `${v}${unit}`} /></Slider.Track></Slider.Control>
       </Slider.Root>
       {exact && (
-        <BaseNumber.Root className="av-exact" value={now} onValueChange={(v) => { if (v !== null) put(Math.min(max, Math.max(min, v))) }} onValueCommitted={(v) => { if (v !== null) onDone?.(v) }} min={min} max={max} step={step} disabled={disabled} format={{ useGrouping: false, maximumFractionDigits: 6 }}>
-          <BaseNumber.Input className="av-input" aria-label={`${label}, exact value`} /><span aria-hidden="true">{unit.trim()}</span>
+        <BaseNumber.Root className="av-exact" value={now} onValueChange={(v) => { if (v === null) return; if (v > max || (v > min && v < max)) setOver(v > max ? most : ''); put(Math.min(max, Math.max(min, v))) }} onValueCommitted={(v) => { if (v !== null) onDone?.(v) }} min={min} max={max} step={step} disabled={disabled} format={{ useGrouping: false, maximumFractionDigits: 6 }}>
+          <BaseNumber.Input className="av-input" aria-label={`${label}, exact value`} onBlur={(e) => { const v = Number(e.currentTarget.value.replace(',', '.')); if (v > max) setOver(most); if (v < min) setOver(`${min} is the least it can be.`) }} /><span aria-hidden="true">{unit.trim()}</span>
         </BaseNumber.Root>
       )}
+      {/* The number moves back to where it may be, so it says why. */}
+      {exact && <p className="av-hint" role="status">{over}</p>}
       {hint && <p className="av-hint">{hint}</p>}
     </div>
   )
