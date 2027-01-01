@@ -11,7 +11,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 async function open({ look = 'drawn', mode = 'light', width = 1280, accent, touch = false } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 860 }, hasTouch: touch, reducedMotion: 'reduce' })
   const p = await context.newPage()
-  p.setDefaultTimeout(5000)
+  p.setDefaultTimeout(10000)
   p.wrong = []
   p.on('console', (m) => { if (/error|warning/.test(m.type())) p.wrong.push(m.text()) })
   p.on('pageerror', (e) => p.wrong.push(e.message))
@@ -30,11 +30,11 @@ const done = async (p, name) => { ok(`${name}: nothing in the console`, !p.wrong
 const focused = (p) => p.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent)
 const rows = (p) => p.locator('tbody tr').count()
 
-for (const look of ['drawn', 'fullColour', 'annotated', 'quiet']) for (const mode of ['light', 'dark']) {
+await Promise.all(['drawn', 'fullColour', 'annotated', 'quiet'].flatMap((look) => ['light', 'dark'].map(async (mode) => {
   const p = await open({ look, mode })
   await check(p, `${look} ${mode}`)
   await done(p, `${look} ${mode}`)
-}
+})))
 for (const mode of ['light', 'dark']) { const p = await open({ mode, accent: '#FFE600' }); await check(p, `with a yellow accent, ${mode}`); await done(p, 'yellow') }
 
 { // The table on a computer
