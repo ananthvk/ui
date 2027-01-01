@@ -37,5 +37,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const bad = names.flatMap((n) => look(n, read(n), fonts).map((w) => `${n} ${w}`))
   // Windows and Mac take Theme.js and theme.js for the same file.
   for (const n of names) if (names.some((m) => m !== n && m.toLowerCase() === n.toLowerCase())) bad.push(`${n} differs from another file only in capitals`)
-  if (bad.length) { console.error(`Stopped. The package would hold something it shouldn't:\n${bad.join('\n')}`); process.exitCode = 1 } else console.log(`Nothing private in ${names.length} files.`)
+  for (const n of ['AGENTS.md', 'LICENSE', 'README.md', 'dist/index.js', 'dist/index.d.ts', 'dist/styles.css', 'dist/cli.js']) if (!names.includes(n)) bad.push(`${n} is missing`)
+  if (bad.length) { console.error(`Stopped. Something is wrong with what would be in the package:\n${bad.join('\n')}`); process.exitCode = 1 } else console.log(`Nothing private in ${names.length} files.`)
 }

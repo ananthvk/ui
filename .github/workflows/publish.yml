@@ -1,0 +1,33 @@
+# Puts a tested version in npm's waiting room. Nobody can install it until the owner approves it on npmjs.com.
+name: Publish
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: react } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run demo && npm run test:browser
+      - run: npm pack # builds and looks for private things first
+      - uses: actions/upload-artifact@v4
+        with: { name: package, path: react/*.tgz, if-no-files-found: error }
+  stage:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # lets npm see that this action is asking, in place of a token
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with: { name: package }
+      - run: npx --yes npm@12.2.3 stage publish ./*.tgz --access public

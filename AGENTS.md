@@ -34,4 +34,12 @@ node ../tools/sync.mjs                 # takes the newest values from https://de
 
 ## Publish
 
-Only when the owner says so, each time. `npm run check` has to pass, and it runs by itself before a package is made. `"private": true` in `react/package.json` stays until the first yes.
+Only when the owner says so, each time. No key or password is kept anywhere.
+
+1. Raise `version` in `react/package.json` and merge that, with the tests passing.
+2. Run the "Publish" action on GitHub. It tests everything again, looks for private things and puts the version in npm's waiting room.
+3. The owner opens the package on npmjs.com, goes to Staged Packages and presses Approve. Nobody can install the version before that.
+
+Step 2 needs the action to be a trusted publisher of the package. That is set once, by the owner: `npx npm@latest trust github @ananthvk/ui --repo ananthvk/ui --file publish.yml --allow-stage-publish`. It lapses when nothing is published within two days, so do it together with a new version. Never allow `npm publish` there, because that would skip the owner.
+
+The very first version had to come from the owner's computer: `npm publish` with the address of the package file in the GitHub release.

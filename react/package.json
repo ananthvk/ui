@@ -8,15 +8,18 @@
     "url": "git+https://github.com/ananthvk/ui.git",
     "directory": "react"
   },
-  "license": "UNLICENSED",
-  "private": true,
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
     "dist",
-    "fonts"
+    "fonts",
+    "AGENTS.md"
   ],
   "bin": {
     "ananthvk-ui": "dist/cli.js"
