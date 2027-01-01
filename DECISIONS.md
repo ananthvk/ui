@@ -13,8 +13,26 @@ Newest last. What was chosen and why, where the code can't show it.
 - **Errors stay until they are closed.** Other messages leave by themselves. Someone who looks away must not miss a failure.
 - **The stylesheet is not in a layer.** Many sites start with `* { margin: 0; padding: 0 }`, which would win over a layer and flatten every button. The price is that Tailwind users have to put it in a layer themselves.
 
+## 0.2.0, 2 January 2027
+
+- **Every part the design site itself uses**, so that the site can be built from this package, and no site has to draw one again.
+- **Three parts come in versions**, with a recommended one as the default. Tabs sit on a line, because the thick line is already what the design is drawn with. Steps go down the page, because that works at any width and has room for help. One of a few is a plain list, because frames around every answer make a form loud. The others stay available as `kind`.
+- **A calendar, but not on phones.** An earlier plan had none. On a computer the browser's own one looks foreign in every design, so DateField brings its own, and can be typed in. Phones and tablets keep their own picker, which people know.
+- **Days are text, `2027-01-04`.** A `Date` has a time and a time zone, and shows the day before to half the world.
+- **Days outside the month are left empty.** The same day in two places is one place too many.
+- **The unhappy paths are parts of their own.** Losing the connection, a failed save or a closed door is where a site is trusted or not, and nobody builds those screens when a library leaves them out. Each kind has its own small drawing and its own sentences.
+- **Old rows stay when an update fails**, with a line that says so. An error in their place would take away something that was fine.
+- **What failed tries again by itself when the connection returns.** A failed save doesn't: it waits for the person, so that nothing is sent twice.
+- **Charts are drawn here**, as plain SVG, without a chart library. Two kinds cover what these sites need, and a library would be larger than all the other parts together. A filled chart always starts at zero, whatever it is told, because its area would lie otherwise.
+- **The loading shape, the empty screen and the bars are chosen with variables**, so a theme file is enough. Navigation, the table on a phone, the way bars go and the opening of a game change the elements, so they are props. The command that writes the file names them.
+- **Each icon holds two drawings**, solid and plain line, and a variable shows one. That way the icons follow the look without a script.
+- **The buttons of a long dialog stay in view** while the rest scrolls.
+- **The sliders of the colour wheel stand outside its field.** Inside, Base UI gave all three the name of the last one.
+- **Code is coloured with one short pattern** and not a full highlighter. It knows comments, strings, numbers and common words. Anything else can be given as `children`.
+
 ## Publishing
 
+- **Merging a higher version is the release.** The action tests, packs and hands it to npm. It does nothing when npm already has that version.
 - **MIT licence**, the usual choice for public packages.
 - **No npm token, anywhere.** GitHub proves who it is to npm each time (trusted publishing). A token could be stolen or leak into a log.
 - **Staged, never straight to npm.** The action may only put a version in the waiting room, and the owner approves it with their second factor. A mistake in this repository, or someone else getting into it, can't reach a site by itself.

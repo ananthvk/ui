@@ -1,15 +1,24 @@
 /* Only the page around the examples. */
-.demo { min-height: 100dvh; }
-.demo .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px var(--gutter); border-bottom: var(--line-width) solid var(--line); }
-.bar strong { margin-right: auto; font: var(--heading-weight) var(--h3) / 1 var(--display); font-stretch: var(--heading-width); color: var(--heading); }
-.accents { display: flex; } .accents button, .accents label { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-small); background: none; cursor: pointer; }
+.demo { --side-of: max(var(--gutter), calc((100% - 1180px) / 2 + var(--gutter))); min-height: 100dvh; }
+.demo .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; } .top { display: grid; gap: 12px; padding: 16px var(--side-of); }
+.bar strong { font: var(--heading-weight) var(--h3) / 1 var(--display); font-stretch: var(--heading-width); color: var(--heading); }
+.accents { display: flex; margin-right: -8px; } .accents button, .accents label { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-small); background: none; cursor: pointer; }
 .accents i { width: 24px; height: 24px; border-radius: 50%; } .accents [aria-pressed='true'] i { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--heading); }
 .accents input { width: 28px; height: 28px; padding: 0; border: 2px solid var(--control); border-radius: 50%; overflow: hidden; background: none; cursor: pointer; } .accents input::-webkit-color-swatch-wrapper { padding: 0; } .accents input::-webkit-color-swatch { border: 0; }
-.demo main { display: grid; gap: var(--section); max-width: 1180px; margin: 0 auto; padding: 56px var(--gutter) 120px; }
-.demo main :is(h1, h2):not(.av-table-title) { margin-bottom: 24px; }
-.two { display: grid; gap: var(--section); align-items: start; } .stack { display: grid; gap: 20px; justify-items: start; } .stack h2 { margin-bottom: 4px !important; }
-.form { display: grid; gap: 18px; max-width: 560px; padding: var(--card); border-radius: var(--radius-panel); background: var(--surface); } .form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pages { position: sticky; z-index: 10; top: 0; display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--side-of); background: var(--bg); box-shadow: inset 0 calc(-1 * var(--line-width)) var(--line); }
+.pages button { flex: none; min-width: 44px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--muted); } .pages [aria-current] { color: var(--heading); font-weight: 600; box-shadow: inset 0 calc(-1 * var(--tab-mark)) var(--heading); } .pages button:focus-visible { outline-offset: -3px; }
+.demo main { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--section) * 1.25); max-width: 1180px; margin: 0 auto; padding: 48px var(--gutter) 120px; }
+.demo main :is(h1, h2):not(.av-table-title, .av-article *, .av-game *) { margin-bottom: 20px; } .demo main > section > h1, .demo .two h1 { font-size: var(--h2); } .about { margin: -8px 0 20px; color: var(--muted); } .stack .about { margin: -12px 0 0; }
+.two { display: grid; gap: calc(var(--section) * 1.25) var(--section); align-items: start; } .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; justify-items: start; } .stack > :is(h1, h2) { margin-bottom: 0 !important; } .stack > .next { margin-top: 20px; } .stack > :is(.av-field, .av-steps, .av-steps-short, .av-code, .av-progress, .av-calendar, .room) { width: 100%; }
+.form { display: grid; gap: 18px; } .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .narrow { max-width: 560px; } .room { min-height: 190px; } .loud { font-size: var(--h2); line-height: 1.1; text-wrap: balance; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .row .av-tag { margin-right: 6px; }
 .states { display: grid; grid-template-columns: repeat(4, auto); gap: 14px 16px; justify-items: start; } .states small { font-size: var(--small); color: var(--muted); }
-@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-@media (max-width: 719px) { .demo [data-design], .demo { --gutter: 20px !important; } .demo main { padding-top: 32px; } .states { gap: 12px 8px; } .states .av-button { padding-inline: 12px; } .bar .av-segments { order: 3; } }
+.pick-words { margin-bottom: 24px; } .pick-words p { margin-top: 12px; color: var(--muted); } .pick-part { max-width: 720px; }
+.charts { display: grid; gap: 40px 48px; } .settings { display: grid; gap: 20px 32px; }
+.frame { height: 560px; margin-bottom: 12px; overflow: hidden; border: max(2px, var(--line-width)) solid var(--line); border-radius: var(--radius-panel); } .frame.tall { height: 640px; }
+.board { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); aspect-ratio: 1; } .board > :is(button, span) { display: grid; aspect-ratio: 1; padding: 17%; border: 0; border-radius: var(--game-radius); background: none; } .board > button:not(:has(svg)):hover { background: var(--surface-2); } .board > svg { position: absolute; inset: 0; pointer-events: none; } .board svg { width: 100%; overflow: visible; fill: none; stroke: var(--heading); stroke-width: calc(var(--art-stroke) * 1.1); stroke-linecap: round; } .board > * > svg { stroke-width: calc(var(--art-stroke) * 1.9); } .board [data-past] svg { opacity: .3; }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .charts { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .settings { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 719px) { .demo [data-design], .demo { --gutter: 20px !important; } .demo main { padding-top: 32px; } .top .av-segments { padding: 3px; } .top .av-segments button { padding: 0 9px; font-size: var(--small); } .states { gap: 12px 8px; } .states .av-button { padding-inline: 12px; } .frame { height: 620px; } .frame.tall { height: auto; } .frame.tall .av-game { min-height: 660px; } }
+.frame.states-room { width: 100%; max-width: 900px; height: auto; min-height: 400px; padding: 32px; } .states-about { margin: 0 0 4px !important; min-height: 3.2em; } .saves { gap: 12px 28px; }
+@media (max-width: 719px) { .frame.states-room { min-height: 380px; padding: 20px; } }
+.two .av-offline { --gutter: var(--card); border-radius: var(--radius-panel); }

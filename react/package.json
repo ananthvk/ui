@@ -1,6 +1,6 @@
 {
   "name": "@ananthvk/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React components in four looks and any accent colour. Behaviour from Base UI, looks from ananthvk design.",
   "homepage": "https://design.ananthvk.com",
   "repository": {
@@ -44,6 +44,7 @@
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node tools/css.mjs",
     "demo": "vite build demo",
     "test": "vitest run",
+    "pictures": "node tools/pictures.mjs",
     "test:browser": "node tests/browser.mjs",
     "check": "node tools/check.mjs",
     "prepack": "npm run build && npm run check"

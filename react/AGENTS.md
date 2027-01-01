@@ -40,6 +40,7 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 - `look` is `drawn` (the default), `fullColour`, `annotated` or `quiet`. Mix them with `{ colour: 'quiet', lettering: 'annotated', shape: 'drawn' }`. Use one for a whole site. Drawn suits most, Quiet suits screens full of data, Full colour something loud, and Annotated long technical explanations.
 - `accent` is the one accent. Every other colour is worked out from it and stays readable. Never add a second.
 - Every setting of the editor works, in `design`, in `--set` and in a file saved there with Project JSON (`from` or `--from`). They are listed in https://design.ananthvk.com/schema.json. Wrong ones are left out and named in the console.
+- With a file, a few choices can't be made by a stylesheet, such as the kind of navigation. The command names the props to add, for example `<Table narrow="scroll">`. `Theme` passes them on by itself.
 - With Tailwind, put the stylesheet in a layer so that its classes win: `@import '@ananthvk/ui/styles.css' layer(base);`. Without Tailwind, don't add another reset such as `* { padding: 0 }` inside a layer after it.
 
 ## Which part when
@@ -53,7 +54,17 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 | Something small and optional, such as Skip | `<Button kind="quiet">` | |
 | Show that it is working | `busy` and `busyLabel="Saving"` on the button pressed | A spinner over the page |
 | Ask for text, a number or a longer note | `<TextField>`, with `lines={4}` for a note | A placeholder as label |
-| Choose one of about 5 to 15 | `<SelectField>` | A select for two options |
+| Choose one of up to five, in a form | `<RadioField>` | A select for two options |
+| Choose one of about 5 to 15 | `<SelectField>` | |
+| Choose one of many | `<SearchSelect>` | A select people have to scroll |
+| Change how something is shown, right away | `<Segments>` | A select above a chart |
+| A small exact number | `<NumberField>` | A slider for a port or an amount of money |
+| About right is enough, and the effect shows at once | `<SliderField>`, with `exact` to allow typing too | |
+| A date | `<DateField>`. It can be typed, and phones open their own picker | A calendar for a birthday. Use `<TextField type="date">` |
+| A first and a last day | `<DateRangeField>` | Two loose date fields |
+| Show what happens on which day | `<Calendar entries>` | A calendar when a list of the next few things says it |
+| A file | `<FileField>` | |
+| A colour | `<ColourField>` | |
 | On or off, sent with a form | `<Checkbox>` | |
 | On or off, right away | `<Switch>` | A switch in a form with a Save button |
 | More actions for one thing | `<Menu dots label="Actions for DNS">` | A row of icon buttons |
@@ -62,7 +73,59 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 | Say that it failed | `say('Could not save. Check your connection and try again.', { tone: 'error' })`, or `error` on the field it is about | "Something went wrong" |
 | Ask before what can't be undone | `if (await ask({ title, text, action }))` | Asking when `undo` is possible |
 | Keep telling something on the page | `<Note tone="warning" title action>` | More than one or two at a time |
+| A short task without leaving the page | `<Dialog>` | A dialog for a long form, or to ask yes or no |
+| Name an icon button | nothing, `iconOnly` does it with a `Tip` | `title` |
+| Explain a button in a few words | `<Tip words>` | The only place something important is said |
+| Move around an app | `<AppFrame>`, three to five links | A menu button on phones |
+| Move around a website | `<SiteHeader>`, two to four links | |
+| Find a page or do anything from anywhere | `<Search>`, from about ten pages or actions | |
+| Parts of one thing | `<Tabs>` | Tabs for pages. Those are links |
+| Show how far someone is | `<Steps>` | Steps for things without an order |
+| Show how far the computer is | `<Progress>` | |
+| Something changed over time | `<LineChart>` | Dots, blocks or a gradient |
+| Amounts side by side | `<BarChart>`, `way="across"` for long names | A pie |
+| How full things are | `<Meters>`, or `<Meter>` in a table | |
+| Nothing there yet | `<Empty>` | An empty page |
+| Wait for content | `<Loading>`, or `loading` on a Table | A spinner over the page |
+| Say that a page or a part couldn't load, is closed or is gone | `<Trouble kind>` | A blank space, a code or a toast |
+| Keep one broken part from taking the page with it | `<Guard what="The forecast">` around it | A white page |
+| Say that the connection is gone | `<Offline />` once, at the top | A toast that leaves while it is still true |
+| Say how saving by itself went | `<Saved state>` | A toast after every letter |
+| Keep what someone is writing | `useDraft('reply-12')` | Losing it on a reload |
+| A form, or the one thing that needs something done | `<Panel>` | A panel around every group |
+| Long text | `<Article>` | |
 | Show things with the same facts | `<Table>` | A grid of cards |
+
+## Design the unhappy paths
+
+A demo always has data, a fast connection and short names. People don't. Every screen that shows or sends something needs all of these, built together with the normal one and looked at:
+
+| State | What the person gets | With |
+| --- | --- | --- |
+| Nothing yet | What belongs here, why it is worth it, and one button to begin | `Empty` |
+| Loading | Nothing for a moment, then the shape of what comes | `Loading` |
+| Slow | After ten seconds, that it takes longer than usual, and a way out | `Loading slow action` |
+| Couldn't load | What is missing, and "Try again". It also tries by itself once the connection is back | `Trouble` |
+| Couldn't update | The old content stays, with a line that says it is old | `Table error`, or a `Note` |
+| Offline | That it is so, and what happens to what they do now | `Offline` |
+| Couldn't save | Everything they typed, still there, and what to do | `Note tone="error"`, `useDraft` |
+| A field is wrong | Under that field, how to fix it | `error` |
+| Nothing found | The words they searched for, and a way back to everything | Table and Search do it |
+| No access, signed out, not found | Who can help, or where to go from here | `Trouble kind` |
+| A part breaks | Only that part is replaced | `Guard` |
+| One, many, very long | "1 service", a name of 60 letters, 10,000 rows | Try them |
+
+How to write the words:
+
+- First what happened, in the words of the person's task: "Your note couldn't be saved". Then what to do: "Check your connection and save again."
+- Say whether anything is lost. "Nothing you wrote is lost" is often the sentence they need most. Only say it when it is true.
+- Never "Something went wrong", "Oops", "invalid", "failed to fetch" or a bare code. A code for support goes into `details`.
+- Don't blame: "Use 1 to 65535", not "You entered a wrong port".
+- Don't guess at a cause. If you don't know whether it is the connection or the server, name both or neither.
+- An empty screen invites: say what it will hold and what the first step is. "No data" is not an empty screen.
+- Nothing on a screen may look like success that didn't happen, or like an empty list when loading failed.
+
+Before you finish, make each one happen: turn the network off in the browser, let a request fail, slow it down, and start with an empty account.
 
 ## Parts
 
@@ -104,6 +167,55 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 - Turn on only what the data needs: search from about 10 rows, `pageSize` from about 50, totals only where a sum means something.
 - For rows from a server, set `ready` and use `sort`, `onSortChange`, `query` and `onQueryChange`. Keep them in the address.
 
+**RadioField, Segments, SearchSelect.** `options` with `value` and `label`, and `value`, `defaultValue` and `onValueChange`. RadioField is a plain list. `kind="boxes"` frames answers that need a line of help (`hint`), and `kind="tiles"` puts one important choice side by side with large icons. Segments has `wrap` for longer words or more than five, and `count`.
+
+**NumberField, SliderField, FileField, ColourField.** `min`, `max`, `step`, and `after="copies"` or `unit=" MB/s"`. SliderField runs `onDone` once it is let go, for saving. FileField is a real file input, so it is sent with its form, and `onFiles` gives the files. ColourField takes and gives `#rrggbb`.
+
+FileField also takes `maxSize` in MB. It names the file that is too large or of the wrong kind.
+
+**DateField, DateRangeField, Calendar.** Dates are words such as `2027-01-04`, never `Date` objects, so they don't slip a day between time zones. `min`, `max` and `off={(day) => full.has(day)}` say what can't be chosen. DateField reads "4 jan", "4/1/27" and "tomorrow". Its `value` is null for none, and the form sends it as `name`. DateRangeField has `value={{ from, to }}`, and `names` for a form. `locale="en-US"` changes the names and the order of typed numbers, and `weekStart={0}` starts on Sunday. Calendar with `entries={[{ day, title, time, href, tone }]}` is large, lists the chosen day beside itself, and becomes small marks and a list on a phone. Use `tone="main"` for the one thing to notice. `today()`, `addDays()` and `addMonths()` help with the days.
+
+```tsx
+<DateField label="Start on" name="start" min={today()} value={day} onValueChange={setDay} />
+<Calendar entries={jobs}>{(day) => <Button onClick={() => add(day)}>Add a job</Button>}</Calendar>
+```
+
+**Dialog.** `title`, `text`, `trigger`, `size="wide"`, and `buttons` or `children` as a function that gets `close`. A sheet on phones and a box on computers. `hold` keeps it open on a press outside.
+
+```tsx
+<Dialog title="Add a service" trigger={<Button kind="main">Add service</Button>} buttons={(close) => <><Button onClick={close}>Cancel</Button><Button kind="main" onClick={() => add().then(close)}>Add</Button></>}>
+  <TextField label="Name" value={name} onValueChange={setName} />
+</Dialog>
+```
+
+**AppFrame, SiteHeader, SkipLink.** `name`, `links`, `current` (the href that is open) and `link={(href) => <Link to={href} />}` for a router, which `Crumbs` and `Pages` take as well. AppFrame is a bar at the bottom on phones and a sidebar on computers. Give each link `icon` in duotone and `iconOn` filled. SiteHeader needs a `<SkipLink />` before it and `id="content"` on `main`.
+
+**Search.** `items` is a list, or a function that fetches one: `{ title, hint, words, href }` for a page and `{ title, hint: 'Action', run }` for an action. `first` shows an item before anything is typed. With a router, give `run` too. It opens with Ctrl K and its button. What deletes still asks.
+
+**Tabs, Steps, Crumbs, Pages.** Tabs take `{ id, label, count, content }` and `kind` `line` (the default), `folder` or `solid`. Steps take words or `{ label, hint }`, `current` from 0, and `kind` `list` (the default), `line` for three or four short ones, or `short` for a dialog. Use one kind for a whole site. Give Pages `href` where search engines should find them.
+
+**LineChart, BarChart, Meters, Progress.** A `title`, its `unit` in words, and a scale that is worked out. The first series is what the chart is about, and up to two others are drawn quietly. `note={{ at, text }}` explains one point. Mark the bar it is about with `now`. Each has its numbers as a table, and the arrow keys read them.
+
+```tsx
+<LineChart title="Requests" unit="Per second, last 24 hours" labels={hours} series={[{ name: 'Today', values }]} />
+```
+
+**Article, Code, Quote, Keys, Tag, Folds, Panel.** Article takes plain HTML inside. `Code` has `code`, `file`, `plain` for output, and a Copy button. Folds are questions that open. `<Panel full>` is filled with the accent, once on a page at most, and the parts inside change their colours with it.
+
+**Loading, Empty.** Loading stays away for the first moments. Empty says what is missing in `title`, how to get there in `text`, and has one button in `action`. Loading with `slow` says so after ten seconds (`slowAfter`), and `action` is the way out.
+
+**Trouble, Guard, Offline, Saved, useDraft.** Trouble has `kind` `failed` (the default), `offline`, `denied`, `ended`, `missing` or `broken`, and `what` in plain words, such as "Your projects". It writes the sentences, and `title` and `text` replace them. `onRetry` gives the button, and runs by itself when the connection returns. `small` is for a part of a page, `level` sets the heading. Guard shows a Trouble in place of a part that broke. `resetKey` tries again when it changes, and `onError` is for your log. Saved has `state` `saving`, `saved`, `kept` (on this device) or `failed`. `useDraft(key)` gives `value`, `set`, `clear` and `restored`. Clear it once the text is sent, and never keep passwords, cards or codes with it. `useOnline()` is there for anything else.
+
+```tsx
+if (error) return <Trouble what="Your projects" onRetry={load} />
+if (!projects) return <Loading slow />
+if (!projects.length) return <Empty title="No projects yet" text="A project keeps the notes and files of one thing together." action={<Button kind="main">Start a project</Button>} />
+```
+
+Charts take `null` for a missing number and leave a gap there, and `empty` says what to expect while there are none. A Table that has rows keeps them when an update fails.
+
+**GameScreen.** The screen around a game: `title`, `text` on how to win, the large buttons (`<Button big>`) as children, and the real `board`. Set `playing` and `says` once a round runs. It opens filled with the accent and eases to the normal colours at the first press, once for each visit.
+
 ## Building something that isn't here
 
 Use the variables, never raw colours or sizes: `--bg`, `--surface`, `--heading`, `--ink`, `--muted`, `--line`, `--accent-fill` with `--on-fill`, `--link`, `--success`, `--warning`, `--error`, `--radius`, `--radius-panel`, `--radius-small`, `--gap`, `--row`, `--card`, `--section`, `--gutter`, `--h1` to `--h6`, `--body`, `--small`, `--button-height`, `--field-height`, `--line-width`, `--time-quick`, `--time-move`. The rest are in `dist/styles.css`.
@@ -111,11 +223,12 @@ Use the variables, never raw colours or sizes: `--bg`, `--surface`, `--heading`,
 - No cards around everything, no gradients, glows or emoji icons, and no small capital labels above headings.
 - Icons are Phosphor: bold in buttons, menus and fields, duotone where they stand large, fill for the selected one.
 - One thing on a screen is clearly the loudest. Things you press are at least 44px.
+- Every state of "Design the unhappy paths" exists.
 - Check it at 390px and 1280px, in light and dark, and with only the keyboard.
 
 ## Without React
 
-The classes work on plain HTML with `styles.css` alone: `av-button` with `av-main` or `av-danger`, `av-link`, `av-field` around `av-label` and `av-input`, `av-hint`, `av-problem`, and `av-note` with `av-warning`, `av-error`, `av-success` or `av-info`.
+The classes work on plain HTML with `styles.css` alone: `av-button` with `av-main` or `av-danger`, `av-link`, `av-field` around `av-label` and `av-input`, `av-hint`, `av-problem`, `av-note` with `av-warning`, `av-error`, `av-success` or `av-info`, `av-panel` (with `av-full` for the accent), `av-article`, and `av-tag`. What needs a script, such as menus and dialogs, needs React.
 
 ```html
 <button class="av-button av-main">Save</button>
