@@ -3,13 +3,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Button, Dialog, Messages, Search, Segments, SliderField, Theme, type DesignOptions, type Look, type SearchItem } from '@ananthvk/ui'
 import { createDesign } from '@ananthvk/ui/theme'
 import { Around } from './Around'
+import { Days } from './Days'
 import { Fields } from './Fields'
 import { Play } from './Play'
 import { Data, Reading, Says } from './Show'
+import { TroublePage } from './Trouble'
 
 const looks: { value: Look; label: string }[] = [{ value: 'drawn', label: 'Drawn' }, { value: 'fullColour', label: 'Full colour' }, { value: 'annotated', label: 'Annotated' }, { value: 'quiet', label: 'Quiet' }]
 const accents = [['#70CFFF', 'Ice blue'], ['#ADBFFF', 'Indigo'], ['#FEA1CA', 'Pink'], ['#F2B566', 'Amber'], ['#84D99C', 'Green'], ['#4CDBD6', 'Teal']] as const
-const pages = { around: ['Around', 'App frame, Site header, Search, Tabs, Steps, Breadcrumbs, Pages'], fields: ['Fields', 'Text field, Select, Checkbox, Switch, Time zone search, Number, Slider, One of a few, File, Colour, Button, Menu'], data: ['Data', 'Table, Line chart, Bar chart, Meters'], messages: ['Messages', 'Note, Message, Question, Dialog, Tip, Label, Progress, Loading, Empty screen'], reading: ['Reading', 'Article, Code, Quote, Keys, Questions, Panel'], game: ['Game', 'Game menu'] } as const
+const pages = { around: ['Around', 'App frame, Site header, Search, Tabs, Steps, Breadcrumbs, Pages'], fields: ['Fields', 'Text field, Select, Checkbox, Switch, Time zone search, Number, Slider, One of a few, File, Colour, Button, Menu'], calendar: ['Calendar', 'Calendar, Date field, Two dates'], data: ['Data', 'Table, Line chart, Bar chart, Meters'], messages: ['Messages', 'Note, Message, Question, Dialog, Tip, Label, Progress, Loading, Empty screen'], trouble: ['When it fails', 'Nothing yet, Slow loading, Couldn’t load, Offline, No access, Not found, Signed out, Saving that fails, A part that breaks'], reading: ['Reading', 'Article, Code, Quote, Keys, Questions, Panel'], game: ['Game', 'Game menu'] } as const
 type Page = keyof typeof pages
 
 export function Demo() {
@@ -51,7 +53,7 @@ export function Demo() {
         </div>
       </header>
       <nav ref={nav} className="pages" aria-label="Components">{Object.entries(pages).map(([id, [name]]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => go(id as Page)}>{name}</button>)}</nav>
-      <main key={page}>{{ around: <Around find={find} />, fields: <Fields />, data: <Data />, messages: <Says />, reading: <Reading />, game: <Play /> }[page]}</main>
+      <main key={page}>{{ around: <Around find={find} />, fields: <Fields />, calendar: <Days />, data: <Data />, messages: <Says />, trouble: <TroublePage />, reading: <Reading />, game: <Play /> }[page]}</main>
       <Messages />
     </Theme>
   )

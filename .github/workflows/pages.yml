@@ -1,0 +1,25 @@
+# Puts the example page on the web, once the owner has turned on GitHub Pages for this repository. Until then it does nothing.
+name: Show the example
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  show:
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.show.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd react && npm ci && npm run demo
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: react/demo/dist }
+      - id: show
+        uses: actions/deploy-pages@v4

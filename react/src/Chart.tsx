@@ -1,6 +1,6 @@
 'use client'
 import { Progress as BaseProgress } from '@base-ui/react/progress'
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useDesign } from './ThemeArea.js'
 import { Status } from './Table.js'
 
@@ -30,6 +30,9 @@ const H = 220, TOP = 16, FOOT = 188
 const wide = (words: string[]) => Math.max(...words.map((w) => w.length)) * 8.2
 type Show = (value: number) => string
 const plain: Show = (v) => v.toLocaleString()
+const real = (v: number | null | undefined): v is number => typeof v === 'number' && Number.isFinite(v)
+/** A chart without numbers says so, and keeps its title. An empty scale would look like a fault. */
+const None = ({ title, className, children }: { title: string; className?: string | undefined; children: ReactNode }) => <figure className={`av-chart${className ? ` ${className}` : ''}`}><figcaption><b>{title}</b></figcaption><p className="av-chart-none">{children}</p></figure>
 
 /** The same numbers for anyone who can't use the drawing. */
 const Numbers = ({ title, head, rows }: { title: string; head: string[]; rows: (string | number)[][] }) => (
@@ -56,56 +59,63 @@ interface Shared {
   from?: number
   to?: number
   className?: string
+  /** Said when there are no numbers yet. */
+  empty?: ReactNode
 }
 export interface LineChartProps extends Shared {
   /** One name for each value, such as the hour. */
   labels: readonly string[]
-  /** The first one is what the chart is about. Up to two others are drawn quietly, for comparison. */
-  series: readonly { name: string; values: readonly number[] }[]
+  /** The first one is what the chart is about. null is a gap, for a time nothing was measured. Up to two others are drawn quietly, for comparison. */
+  series: readonly { name: string; values: readonly (number | null)[] }[]
   /** A few words about one point, which is given by its place in the values. */
   note?: { at: number; text: string }
 }
 /** How something changed over time. */
-export function LineChart({ title, unit, labels, series, format = plain, from, to, note, className }: LineChartProps) {
+export function LineChart({ title, unit, labels, series, format = plain, from, to, note, empty = 'No numbers yet.', className }: LineChartProps) {
   const design = useDesign()
   const [ref, width] = useWidth()
   const [at, setAt] = useState<number | null>(null)
-  const main = series[0]!, several = series.length > 1, last = main.values.length - 1
-  const scale = scaleFor(series.flatMap((s) => s.values), design?.chart.fill === 'always' ? Math.min(0, from ?? 0) : from, to) // A filled area that doesn't start at zero would lie.
+  const main = series[0] ?? { name: title, values: [] }, several = series.length > 1, last = main.values.length - 1
+  const scale = scaleFor(series.flatMap((s) => s.values.filter(real)), design?.chart.fill === 'always' ? Math.min(0, from ?? 0) : from, to) // A filled area that doesn't start at zero would lie.
   const left = Math.ceil(wide(scale.ticks.map(format))) + 12
   const right = several ? Math.ceil(wide(series.map((s) => s.name))) + 20 : 8
   const X = (i: number) => left + (i / Math.max(1, last)) * (width - left - right)
   const Y = (v: number) => FOOT - ((v - scale.from) / (scale.to - scale.from)) * (FOOT - TOP)
   const every = Math.ceil(labels.length / Math.max(2, Math.floor((width - left - right) / (wide([...labels]) + 28))))
-  const path = (v: readonly number[]) => v.map((n, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(n)}`).join('')
+  const path = (v: readonly (number | null)[]) => v.map((n, i) => (real(n) ? `${real(v[i - 1]) ? 'L' : 'M'}${X(i)} ${Y(n)}` : '')).join('')
+  // Each stretch between two gaps is filled by itself.
+  const area = (v: readonly (number | null)[]) => v.map((n, i) => (real(n) ? `${real(v[i - 1]) ? 'L' : `M${X(i)} ${FOOT}L`}${X(i)} ${Y(n)}${real(v[i + 1]) ? '' : `L${X(i)} ${FOOT}z`}` : '')).join('')
+  const end = (v: readonly (number | null)[]) => v.findLastIndex(real)
+  const word = (v: number | null | undefined) => (real(v) ? format(v) : 'nothing measured')
   const move = (e: PointerEvent<SVGSVGElement>) => {
     const x = e.clientX - e.currentTarget.getBoundingClientRect().left
     setAt(Math.min(last, Math.max(0, Math.round(((x - left) / (width - left - right)) * last))))
   }
   // Names at the end of their lines keep a distance when the lines end close together.
-  const names = series.map((s, i) => ({ i, y: Y(s.values[last]!) })).sort((a, b) => a.y - b.y)
+  const names = series.map((s, i) => ({ i, y: Y(s.values[end(s.values)] ?? scale.from) })).sort((a, b) => a.y - b.y)
   names.forEach((n, i) => { if (i && n.y - names[i - 1]!.y < 20) n.y = names[i - 1]!.y + 20 })
+  if (!main.values.some(real)) return <None title={title} className={className}>{empty}</None>
   return (
     <figure className={`av-chart${className ? ` ${className}` : ''}`} ref={ref}>
-      <figcaption><b>{title}</b><span aria-live="polite">{at === null ? `${unit}, last value ${format(main.values[last]!)}` : `${labels[at]}: ${series.map((s) => `${several ? `${s.name} ` : ''}${format(s.values[at]!)}`).join(', ')}`}</span></figcaption>
+      <figcaption><b>{title}</b><span aria-live="polite">{at === null ? `${unit}, last value ${word(main.values[end(main.values)])}` : `${labels[at]}: ${series.map((s) => `${several ? `${s.name} ` : ''}${word(s.values[at])}`).join(', ')}`}</span></figcaption>
       <div className="av-chart-room">{width > 0 && (
         <svg width={width} height={H} role="img" tabIndex={0} aria-label={`${title}, line chart. The arrow keys read each value.`} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={(e) => arrows(e, at, last, setAt)}>
           {scale.ticks.map((t) => <g key={t}><line className="av-chart-grid" x1={left} x2={width - right} y1={Y(t)} y2={Y(t)} /><text x={left - 10} y={Y(t) + 5} textAnchor="end">{format(t)}</text></g>)}
           {labels.map((l, i) => i % every === 0 && <text key={i} x={X(i)} y={H - 6} textAnchor={i === 0 && wide([l]) > left * 2 ? 'start' : i === last && !several ? 'end' : 'middle'}>{l}</text>)}
-          <path className="av-chart-area" data-one={(!several && scale.from === 0) || undefined} d={`${path(main.values)}L${X(last)} ${FOOT}L${X(0)} ${FOOT}z`} />
+          <path className="av-chart-area" data-one={(!several && scale.from === 0) || undefined} d={area(main.values)} />
           <line className="av-chart-base" x1={left} x2={width - right} y1={FOOT} y2={FOOT} />
           {at !== null && <line className="av-chart-cross" x1={X(at)} x2={X(at)} y1={TOP} y2={FOOT} />}
           {series.map((s, i) => ({ s, i })).reverse().map(({ s, i }) => (
             <g key={s.name} className={i ? undefined : 'av-chart-main'}>
               <path className="av-chart-line" d={path(s.values)} />
               {several && <text x={width - right + 14} y={names.find((n) => n.i === i)!.y + 5}>{s.name}</text>}
-              <circle className={at === null ? 'av-chart-end' : undefined} cx={X(at ?? last)} cy={Y(s.values[at ?? last]!)} r={i ? 4.5 : 7} />
+              {real(s.values[at ?? end(s.values)]) && <circle className={at === null ? 'av-chart-end' : undefined} cx={X(at ?? end(s.values))} cy={Y(s.values[at ?? end(s.values)]!)} r={i ? 4.5 : 7} />}
             </g>
           ))}
-          {note && at === null && <g className="av-chart-note"><path d={`M${X(note.at)} ${Y(main.values[note.at]!) - 10}V${TOP - 8}h${note.at > last / 2 ? -10 : 10}`} /><text x={X(note.at) + (note.at > last / 2 ? -16 : 16)} y={TOP - 3} textAnchor={note.at > last / 2 ? 'end' : 'start'}>{note.text}</text></g>}
+          {note && at === null && <g className="av-chart-note"><path d={`M${X(note.at)} ${Y(main.values[note.at] ?? scale.from) - 10}V${TOP - 8}h${note.at > last / 2 ? -10 : 10}`} /><text x={X(note.at) + (note.at > last / 2 ? -16 : 16)} y={TOP - 3} textAnchor={note.at > last / 2 ? 'end' : 'start'}>{note.text}</text></g>}
         </svg>
       )}</div>
-      <Numbers title={title} head={['When', ...series.map((s) => s.name)]} rows={labels.map((l, i) => [l, ...series.map((s) => format(s.values[i]!))])} />
+      <Numbers title={title} head={['When', ...series.map((s) => s.name)]} rows={labels.map((l, i) => [l, ...series.map((s) => word(s.values[i]))])} />
     </figure>
   )
 }
@@ -116,12 +126,13 @@ export interface BarChartProps extends Omit<Shared, 'from'> {
   way?: 'up' | 'across'
 }
 /** Amounts side by side. Bars always start at zero. */
-export function BarChart({ title, unit, rows, format = plain, to, way, className }: BarChartProps) {
+export function BarChart({ title, unit, rows, format = plain, to, way, empty = 'No numbers yet.', className }: BarChartProps) {
   const design = useDesign()
   const [ref, width] = useWidth()
   const [at, setAt] = useState<number | null>(null)
   const scale = scaleFor(rows.map((r) => r.value), 0, to)
   const head = (now: string) => <figcaption><b>{title}</b><span aria-live="polite">{now}</span></figcaption>
+  if (!rows.length) return <None title={title} className={className}>{empty}</None>
   const cls = `av-chart${className ? ` ${className}` : ''}`
   if ((way ?? design?.chart.way ?? 'up') === 'across') {
     return (

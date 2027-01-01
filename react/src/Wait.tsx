@@ -1,14 +1,35 @@
-import type { ReactNode } from 'react'
+'use client'
+import { useEffect, useState, type ReactNode } from 'react'
 
-/** In place of something that is still loading. It stays away for the first moments, so a quick answer never flickers. The design decides between shapes, a bar and a ring. */
-export const Loading = ({ label = 'Loading', lines = 3, children }: { /** What is loading, for screen readers. */ label?: string; /** About as many lines as there will be. */ lines?: number; /** Shapes of your own, out of <i className="av-shape" style={{ height: 200 }} />. */ children?: ReactNode }) => (
-  <div className="av-loading" role="status" aria-busy="true">
-    <span className="av-hidden">{label}</span>
-    <div className="av-loading-shapes" aria-hidden="true">{children ?? Array.from({ length: lines }, (_, i) => <div key={i}><i className="av-shape" style={{ width: `${[46, 58, 40][i % 3]}%` }} /><i className="av-shape" style={{ width: `${[26, 20, 30][i % 3]}%` }} /></div>)}</div>
-    <div className="av-loading-bar" aria-hidden="true"><i /></div>
-    <div className="av-loading-ring" aria-hidden="true"><i />{label}</div>
-  </div>
-)
+export interface LoadingProps {
+  /** What is loading, for screen readers. */
+  label?: string
+  /** About as many lines as there will be. */
+  lines?: number
+  /** Shapes of your own, out of <i className="av-shape" style={{ height: 200 }} />. */
+  children?: ReactNode
+  /** Said when it takes long. */
+  slow?: ReactNode
+  /** After how many seconds that is. */
+  slowAfter?: number
+  /** A way out then, such as a button that cancels. */
+  action?: ReactNode
+}
+/** In place of something that is still loading. It stays away for the first moments, so a quick answer never flickers, and says so when it takes long. The design decides between shapes, a bar and a ring. */
+export function Loading({ label = 'Loading', lines = 3, children, slow = 'Still loading. This takes longer than usual.', slowAfter = 10, action }: LoadingProps) {
+  const [long, setLong] = useState(slowAfter <= 0)
+  useEffect(() => { const t = setTimeout(() => setLong(true), slowAfter * 1000); return () => clearTimeout(t) }, [slowAfter])
+  return (
+    <div className="av-loading">
+      <span className="av-hidden" role="status">{label}</span>
+      <div className="av-loading-shapes" aria-hidden="true">{children ?? Array.from({ length: lines }, (_, i) => <div key={i}><i className="av-shape" style={{ width: `${[46, 58, 40][i % 3]}%` }} /><i className="av-shape" style={{ width: `${[26, 20, 30][i % 3]}%` }} /></div>)}</div>
+      <div className="av-loading-bar" aria-hidden="true"><i /></div>
+      <div className="av-loading-ring" aria-hidden="true"><i />{label}</div>
+      <div className="av-loading-slow" role="status">{long && <p>{slow}</p>}</div>
+      {long && action}
+    </div>
+  )
+}
 
 export interface EmptyProps {
   /** What is missing, such as "No backups yet". */

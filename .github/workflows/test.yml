@@ -18,3 +18,5 @@ jobs:
       - run: npm run build && npm run check
       - run: npx playwright install --with-deps chromium
       - run: npm run demo && npm run test:browser
+      - uses: actions/upload-artifact@v4 # one file, to download and open
+        with: { name: example-page, path: react/demo/dist/index.html, if-no-files-found: error }

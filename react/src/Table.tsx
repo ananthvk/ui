@@ -75,7 +75,7 @@ export interface TableProps<R> {
   /** Keeps the head in view in a table that scrolls. Any CSS length, such as "60vh". */
   maxHeight?: string
   loading?: boolean
-  /** Said instead of the rows when loading failed. */
+  /** Said when loading failed. Rows that are already there stay below it. */
   error?: ReactNode
   onRetry?: () => void
   /** What to say when there is nothing yet, with one thing to do. */
@@ -155,8 +155,10 @@ export function Table<R>(p: TableProps<R>) {
     else setSort(p.defaultSort ?? null)
   }
   const status = p.loading ? 'Loading' : query || active ? `${found.length} of ${rows.length}` : ''
-  const nothing = !p.loading && !p.error && found.length === 0
-  const totals = columns.some((c) => c.total !== undefined) && !nothing && !p.loading && !p.error
+  // What is already there stays while it is loaded again, and when that fails. Old rows are worth more than none.
+  const old = rows.length > 0 || !!query || !!active, ghosts = p.loading && !old, lost = !!p.error && !p.loading && !old
+  const nothing = !ghosts && !lost && found.length === 0 && !(p.loading && !rows.length)
+  const totals = columns.some((c) => c.total !== undefined) && !nothing && !ghosts && !lost
 
   return (
     <section className={`av-table${p.className ? ` ${p.className}` : ''}`} data-narrow={narrow} data-dense={dense || undefined} data-more={more || undefined} data-opens={opens || undefined} data-picks={picked ? '' : undefined} aria-labelledby={`${id}t`} aria-busy={p.loading || undefined}>
@@ -175,6 +177,7 @@ export function Table<R>(p: TableProps<R>) {
         </div>
       )}
       <span className="av-hidden" role="status">{status}</span>
+      {p.error && !lost && !p.loading && <div className="av-table-old" role="alert"><p className="av-problem"><ErrorIcon /><span>{p.error} {rows.length > 0 && 'These are the last ones we have.'}</span></p>{p.onRetry && <Button kind="quiet" onClick={p.onRetry}>Try again</Button>}</div>}
       <div className="av-table-box" style={p.maxHeight ? ({ maxHeight: p.maxHeight, overflowY: 'auto' } as CSSProperties) : undefined} {...(p.maxHeight || narrow === 'scroll' ? { tabIndex: 0, role: 'group', 'aria-labelledby': `${id}t` } : {})}>
         {/* The roles are written out, because browsers forget what a table is once its rows are laid out in another way. */}
         <table role="table" aria-labelledby={`${id}t`}>
@@ -194,10 +197,10 @@ export function Table<R>(p: TableProps<R>) {
             </tr>
           </thead>
           <tbody role="rowgroup">
-            {p.loading && Array.from({ length: Math.min(p.pageSize ?? 5, 5) }, (_, i) => <tr key={i} role="row" className="av-ghost" aria-hidden="true">{picked && <td className="av-pick-cell" />}{columns.map((c, k) => <td key={c.key} className={isNumber.get(c.key) ? 'av-n' : undefined} data-place={places.get(c.key)}><i style={{ width: `${[58, 42, 50, 36][(i + k) % 4]}%` }} /></td>)}{details && <td className="av-open-cell" />}{actions && <td className="av-actions" />}</tr>)}
-            {!p.loading && p.error && <tr role="row" className="av-says"><td role="cell" colSpan={width}><p className="av-problem"><ErrorIcon /><span>{p.error}</span></p>{p.onRetry && <Button onClick={p.onRetry}>Try again</Button>}</td></tr>}
+            {ghosts && Array.from({ length: Math.min(p.pageSize ?? 5, 5) }, (_, i) => <tr key={i} role="row" className="av-ghost" aria-hidden="true">{picked && <td className="av-pick-cell" />}{columns.map((c, k) => <td key={c.key} className={isNumber.get(c.key) ? 'av-n' : undefined} data-place={places.get(c.key)}><i style={{ width: `${[58, 42, 50, 36][(i + k) % 4]}%` }} /></td>)}{details && <td className="av-open-cell" />}{actions && <td className="av-actions" />}</tr>)}
+            {lost && <tr role="row" className="av-says"><td role="cell" colSpan={width}><p className="av-problem"><ErrorIcon /><span>{p.error}</span></p>{p.onRetry && <Button onClick={p.onRetry}>Try again</Button>}</td></tr>}
             {nothing && <tr role="row" className="av-says"><td role="cell" colSpan={width}>{rows.length ? <><p>{query ? <>Nothing matches “{query}”{active ? ` in ${active.label}` : ''}.</> : <>Nothing in {active?.label}.</>}</p><Button onClick={() => { setQuery(''); setFilter(null) }}>Show all {rows.length}</Button></> : (p.empty ?? <p>Nothing here yet.</p>)}</td></tr>}
-            {!p.loading && !p.error && shown.map((r) => {
+            {!ghosts && !lost && shown.map((r) => {
               const key = rowKey(r), name = nameOf(r), isOpen = open.has(key), look = attention?.(r) || undefined
               return (
                 <Fragment key={key}>

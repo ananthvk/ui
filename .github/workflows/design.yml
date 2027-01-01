@@ -1,4 +1,4 @@
-# Takes the newest design from its public site and offers it as a pull request. Nothing is published.
+# Takes the newest design from its public site and offers it as a tested pull request with a higher version. Merging that releases it.
 name: Update the design
 on:
   workflow_dispatch:
@@ -15,15 +15,22 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/sync.mjs
-      - run: cd react && npm ci && npm run typecheck && npm test
-      - env: { GH_TOKEN: '${{ github.token }}' }
+      - id: new
+        run: if [ -z "$(git status --porcelain)" ]; then echo "Nothing new."; else echo "yes=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.new.outputs.yes
         run: |
-          if [ -z "$(git status --porcelain)" ]; then echo "Nothing new."; exit 0; fi
+          cd react && npm ci && npm run typecheck && npm test
+          npx playwright install --with-deps chromium
+          npm run demo && npm run test:browser && npm run pictures
+          npm version patch --no-git-tag-version
+      - if: steps.new.outputs.yes
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
           version=$(node -p "require('./design/version.json').design")
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B design-update
-          git add design react/src/system react/fonts
+          git add design pictures react/src/system react/fonts react/package.json react/package-lock.json
           git commit -m "Design $version"
           git push -f origin design-update
-          gh pr create --title "Design $version" --body "The newest values from https://design.ananthvk.com. Look at the example page before merging." || echo "The pull request is already open and has the new values."
+          gh pr create --title "Design $version" --body "The newest values from https://design.ananthvk.com. Every test passed. Look at the pictures in this pull request. Merging it puts the new version in npm's waiting room." || echo "The pull request is already open and has the new values."

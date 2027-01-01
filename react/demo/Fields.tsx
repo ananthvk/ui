@@ -1,6 +1,6 @@
 import { ArrowsClockwise, Bell, CalendarBlank, FileArrowDown, FloppyDisk, Gear, GitBranch, Globe, HardDrives, Key, Plus, ShareNetwork, SquaresFour } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
-import { Button, ButtonLink, Checkbox, ColourField, FileField, Menu, MenuCheck, MenuChoice, MenuGroup, MenuItem, MenuLine, MenuMore, NumberField, Panel, RadioField, say, SearchSelect, Segments, SelectField, SliderField, Switch, TextField } from '@ananthvk/ui'
+import { Button, ButtonLink, Checkbox, ColourField, DateField, FileField, Menu, MenuCheck, MenuChoice, MenuGroup, MenuItem, MenuLine, MenuMore, NumberField, Panel, RadioField, say, SearchSelect, Segments, SelectField, SliderField, Switch, TextField } from '@ananthvk/ui'
 import { zones } from './data'
 import { Pick } from './Pick'
 
@@ -55,7 +55,7 @@ function More() {
     <SearchSelect label="Time zone" defaultValue="lisbon" options={zones} hint="Type a few letters. For long lists." />
     <div className="pair">
       <NumberField label="Copies to keep" defaultValue={7} min={1} max={30} />
-      <TextField label="Start on" type="date" defaultValue="2027-01-04" />
+      <DateField label="Start on" defaultValue="2027-01-04" min="2027-01-02" />
     </div>
     <SliderField label="Speed limit" value={limit} onValueChange={setLimit} min={10} max={100} step={5} unit=" MB/s" />
     <SliderField label="Corner" defaultValue={13} max={40} unit="px" exact />

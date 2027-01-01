@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { blend, ratio } from '../src/system/color.js'
 import { tokens } from '../src/system/tokens.js'
 import { scaleFor } from '../src/Chart.js'
+import { addDays, addMonths, readDay, showDay, weeksOf } from '../src/days.js'
+import { fits } from '../src/FileField.js'
+import { troubleWords } from '../src/Trouble.js'
 import { paintCode } from '../src/Read.js'
 import { findItems } from '../src/Search.js'
 import { createDesign, fontFiles, propsFor, readOptions, themeCSS, type Look } from '../src/theme.js'
@@ -51,6 +54,45 @@ describe('the stylesheet', () => {
   })
   it('follows the device when asked', () => expect(themeCSS(createDesign({ start: 'device' }))).toContain('prefers-color-scheme: dark'))
   it('keeps text in rem', () => expect(themeCSS(createDesign())).toMatch(/--body: 1\.125rem;[\s\S]*--button-size: 1rem;/))
+})
+
+describe('days', () => {
+  it('reads what people type', () => {
+    const now = '2027-01-01'
+    for (const [text, day] of [['4 jan', '2027-01-04'], ['Jan 4, 2027', '2027-01-04'], ['4th January 27', '2027-01-04'], ['2027-1-4', '2027-01-04'], ['4/1/27', '2027-01-04'], ['04.01.2027', '2027-01-04'], ['4 sept', '2027-09-04'], ['tomorrow', '2027-01-02'], ['30 feb', null], ['31/4/2027', null], ['soon', null], ['12', null], ['', null], ['1 2 3 4', null]] as const) expect(readDay(text, 'en-GB', now), text).toBe(day)
+    expect(readDay('1/4/27', 'en-US', now)).toBe('2027-01-04')
+    expect(readDay('4 mai', 'fr', now)).toBe('2027-05-04')
+    expect(readDay('4 juil.', 'fr', now)).toBe('2027-07-04')
+  })
+  it('reads back every day it shows', () => {
+    for (const locale of ['en-GB', 'en-US', 'de', 'fr', 'es']) for (let d = '2027-01-15'; d < '2028-01-01'; d = addMonths(d, 1)) expect(readDay(showDay(d, locale), locale), `${locale} ${showDay(d, locale)}`).toBe(d)
+  })
+  it('keeps to the month when adding months, and lays out weeks', () => {
+    expect(addMonths('2027-01-31', 1)).toBe('2027-02-28')
+    expect(addMonths('2028-02-29', -12)).toBe('2027-02-28')
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+    const weeks = weeksOf('2027-02', 1) // Starts on a Monday and has 28 days.
+    expect(weeks).toHaveLength(4)
+    expect(weeksOf('2027-01', 1)[0]).toEqual([null, null, null, null, '2027-01-01', '2027-01-02', '2027-01-03'])
+    expect(weeksOf('2027-01', 0)[0]![5]).toBe('2027-01-01')
+  })
+})
+
+describe('words for trouble', () => {
+  it('says what happened and what to do, without blame or jargon', () => {
+    for (const say of Object.values(troubleWords)) for (const what of [undefined, 'the services']) {
+      const { title, text } = say(what)
+      expect(title).toMatch(/^[A-Z]/)
+      expect(text).toMatch(/\.$/)
+      expect(`${title} ${text}`).not.toMatch(/something went wrong|oops|error|invalid|undefined|!/i)
+    }
+  })
+  it('checks dropped files as a browser does', () => {
+    expect(fits({ name: 'A.PEM', type: '' }, '.pem,.txt')).toBe(true)
+    expect(fits({ name: 'a.jpg', type: 'image/jpeg' }, 'image/*')).toBe(true)
+    expect(fits({ name: 'a.txt', type: 'text/plain' }, 'image/*')).toBe(false)
+    expect(fits({ name: 'a.txt', type: 'text/plain' })).toBe(true)
+  })
 })
 
 describe('what the parts work out', () => {

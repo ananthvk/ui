@@ -1,6 +1,6 @@
 # @ananthvk/ui
 
-React components in four looks and any accent colour. Everything for a site or an app: navigation, search, forms, tables, charts, messages, dialogs, long text and the screen around a game. Behaviour comes from [Base UI](https://base-ui.com), the looks from [ananthvk design](https://design.ananthvk.com).
+React components in four looks and any accent colour. Everything for a site or an app: navigation, search, forms, a calendar, tables, charts, messages, dialogs, the screens for when something fails, long text and the screen around a game. Behaviour comes from [Base UI](https://base-ui.com), the looks from [ananthvk design](https://design.ananthvk.com).
 
 ![The table in four looks](https://raw.githubusercontent.com/ananthvk/ui/HEAD/pictures/looks.webp)
 

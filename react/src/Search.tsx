@@ -55,19 +55,20 @@ export function Search({ items, placeholder = 'Search', button = 'words', open, 
   const [all, setAll] = useState<readonly SearchItem[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [query, setQuery] = useState('')
+  const [tries, setTries] = useState(0)
   const shown = open ?? own
   const put = (o: boolean) => { setOwn(o); onOpenChange?.(o) }
 
   useEffect(() => {
     if (!shown) return
     let old = false
-    setQuery('')
+    if (!failed) setQuery('')
     setFailed(false)
     Promise.resolve().then(() => (typeof items === 'function' ? items() : items)).then((x) => { if (!old) setAll(x) }, () => { if (!old) setFailed(true) })
     return () => { old = true }
     // The list is read once each time it opens, so that it doesn't change under someone's hands.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown])
+  }, [shown, tries])
   const toggle = useRef(() => put(!shown))
   toggle.current = () => put(!shown)
   const isOpen = useRef(shown)
@@ -86,7 +87,7 @@ export function Search({ items, placeholder = 'Search', button = 'words', open, 
   }, [noKeys])
 
   const found = findItems(all ?? [], query)
-  const status = failed ? 'Search could not load. Close it and try again.' : !all ? 'Loading' : !wordsOf(query).length ? 'Type to search' : found.length ? `${found.length} ${found.length === 1 ? 'result' : 'results'}` : `Nothing matches “${query}”. Try fewer letters.`
+  const status = failed ? 'Search couldn’t load. Check your connection.' : !all ? 'Loading' : !wordsOf(query).length ? 'Type to search' : found.length ? `${found.length} ${found.length === 1 ? 'result' : 'results'}` : `Nothing matches “${query}”. Try fewer letters.`
   const keys = mac ? '⌘ K' : 'Ctrl K'
   return (
     <Dialog.Root open={shown} onOpenChange={put}>
@@ -110,6 +111,7 @@ export function Search({ items, placeholder = 'Search', button = 'words', open, 
               </Autocomplete.List>
             </Autocomplete.Root>
             <p role="status" className="av-find-says">{status}</p>
+            {failed && <Button className="av-find-again" onClick={() => { setTries(tries + 1); input.current?.focus() }}>Try again</Button>}
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>

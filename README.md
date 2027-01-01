@@ -16,7 +16,17 @@ npm install @ananthvk/ui
 
 Another platform gets a folder of its own beside `react/` and reads from `design/`.
 
+## When things go wrong
+
+Empty, slow, failed, offline, closed and missing are parts as well, with the words already written:
+
+![Eight states of one screen: nothing yet, slow, couldn't load, an update that failed, no match, no access, signed out and not found](pictures/states.webp)
+
 ## More pictures
+
+[Every page of the example](pictures/README.md), in different looks and accents. The calendar:
+
+![A large calendar with what happens on each day, date fields and a small calendar](pictures/page-calendar.webp)
 
 An app, fields, charts and a game, each in another look and accent:
 

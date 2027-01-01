@@ -68,6 +68,7 @@ const choices = (d: Design, v: Record<string, string>): Record<string, string> =
     '--loading-shapes': when(d.loading.style === 'shapes'),
     '--loading-bar': when(d.loading.style === 'bar'),
     '--loading-ring': when(d.loading.style === 'ring', 'flex'),
+    '--trouble-art': when(d.empty !== 'words'),
     '--empty-dotted': when(d.empty === 'dotted'),
     '--empty-drawing': when(d.empty === 'drawing'),
     '--empty-example': when(d.empty === 'example'),

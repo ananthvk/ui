@@ -1,27 +1,45 @@
-# Puts a tested version in npm's waiting room. Nobody can install it until the owner approves it on npmjs.com.
+# Puts a tested version in npm's waiting room once it is merged. Nobody can install it until the owner approves it on npmjs.com.
 name: Publish
 on:
   workflow_dispatch:
+  push:
+    branches: [master]
+    paths: [react/package.json]
 permissions:
   contents: read
+concurrency: publish
 jobs:
   package:
     runs-on: ubuntu-latest
+    outputs: { fresh: '${{ steps.version.outputs.fresh }}' }
     defaults: { run: { working-directory: react } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run demo && npm run test:browser
-      - run: npm pack # builds and looks for private things first
-      - uses: actions/upload-artifact@v4
+      - id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@ananthvk%2fui/$version")
+          case $code in
+            200) echo "$version is on npm already."; echo "fresh=false" >> "$GITHUB_OUTPUT" ;;
+            404) echo "$version is new."; echo "fresh=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::npm answered $code. Run this again later."; exit 1 ;;
+          esac
+      - if: steps.version.outputs.fresh == 'true'
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npx playwright install --with-deps chromium
+          npm run demo && npm run test:browser
+          npm pack # builds and looks for private things first
+      - if: steps.version.outputs.fresh == 'true'
+        uses: actions/upload-artifact@v4
         with: { name: package, path: react/*.tgz, if-no-files-found: error }
   stage:
     needs: package
+    if: needs.package.outputs.fresh == 'true'
     runs-on: ubuntu-latest
     permissions:
       id-token: write # lets npm see that this action is asking, in place of a token
@@ -30,4 +48,10 @@ jobs:
         with: { node-version: 24 }
       - uses: actions/download-artifact@v4
         with: { name: package }
-      - run: npx --yes npm@12.2.3 stage publish ./*.tgz --access public
+      - run: |
+          if npx --yes npm@12.2.3 stage publish ./*.tgz --access public; then
+            echo "Ready. Approve it at https://www.npmjs.com/package/@ananthvk/ui under Staged Packages." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::npm did not take it. If this action is not a trusted publisher yet, the owner runs the command in AGENTS.md under Publish, and then this job again."
+            exit 1
+          fi

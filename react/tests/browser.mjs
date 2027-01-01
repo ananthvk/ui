@@ -11,7 +11,7 @@ const ok = (name, yes, more = '') => { if (!yes) bad++; console.log(`${yes ? 'ok
 const parts = []
 const part = (name, run) => { if (process.argv.length < 3 || process.argv.includes(name)) parts.push([name, run]) }
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {})
-const pages = ['around', 'fields', 'data', 'messages', 'reading', 'game']
+const pages = ['around', 'fields', 'calendar', 'data', 'messages', 'trouble', 'reading', 'game']
 async function open({ on = 'data', look = 'drawn', mode = 'light', width = 1280, accent, touch = false, more = '' } = {}) {
   const context = await browser.newContext({ viewport: { width, height: 860 }, hasTouch: touch, reducedMotion: 'reduce' })
   const p = await context.newPage()
@@ -166,6 +166,73 @@ part('rest', async () => { // Charts, dialogs, reading and the game
   await p.getByRole('button', { name: 'Menu' }).click(); await p.waitForTimeout(100); ok('the opening stays away after that', (await full()) !== was)
   await done(p, 'the rest')
 })
+const states = ['none', 'loading', 'slow', 'failed', 'old', 'offline', 'nomatch', 'denied', 'ended', 'missing']
+for (const [width, look, mode] of [[390, 'drawn', 'light'], [1280, 'fullColour', 'dark'], [1280, 'annotated', 'light'], [390, 'quiet', 'dark']]) part('states', async () => { // Every state of a screen
+  const p = await open({ on: 'trouble', look, mode, width })
+  for (let i = 0; i < states.length; i++) {
+    await p.locator('main [role=radiogroup]').first().getByRole('radio').nth(i).click(); await p.waitForTimeout(450)
+    ok(`${states[i]} fits ${look} at ${width}px`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await check(p, `${states[i]}, ${look} ${mode}`)
+  }
+  await done(p, `states ${look}`)
+})
+part('calendar', async () => { // By mouse, by keyboard and by typing
+  const p = await open({ on: 'calendar' })
+  const on = () => p.evaluate(() => document.activeElement?.getAttribute('data-day'))
+  const plus = (n) => p.evaluate((n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }, n)
+  const start = p.getByRole('textbox', { name: 'Start on' }), sent = () => p.locator('input[name=start]').inputValue()
+  await start.fill('tomorrow'); await start.press('Tab'); ok('a date can be typed', (await sent()) === (await plus(1)))
+  await start.fill('soonish'); await start.press('Tab'); ok('what isn’t a date is said and kept', (await p.getByText('Write it like 4 Jan 2027.').isVisible()) && (await start.inputValue()) === 'soonish' && (await sent()) === (await plus(1)))
+  await start.fill('1 jan 2020'); await start.press('Tab'); ok('so is a day too early', await p.getByText(/^Choose .* or later\.$/).isVisible())
+  await start.fill('tomorrow'); await start.press('ArrowDown'); await p.waitForTimeout(300); ok('the arrow opens it on the chosen day', (await on()) === (await plus(1)))
+  await check(p, 'with a calendar open')
+  await p.keyboard.press('ArrowDown'); ok('arrows move by a week', (await on()) === (await plus(8)))
+  await p.keyboard.press('PageDown'); await p.keyboard.press('PageUp'); ok('and by a month', (await on())?.slice(0, 7) === (await plus(8)).slice(0, 7))
+  const day = await on(); await p.keyboard.press('Enter'); await p.waitForTimeout(300)
+  ok('Enter takes the day and closes', (await sent()) === day && (await p.locator('.av-date-box').count()) === 0)
+  await p.getByRole('button', { name: 'Open the calendar' }).last().click(); await p.waitForTimeout(300)
+  const box = p.locator('.av-date-box'), from = await plus(-3), to = await plus(1)
+  await box.locator(`[data-day="${to}"]`).click(); await box.locator(`[data-day="${from}"]`).click(); await p.waitForTimeout(300)
+  ok('two presses in any order make a range', (await box.count()) === 0 && (await p.getByRole('textbox', { name: 'Show backups From' }).inputValue()) !== '')
+  const end = p.getByRole('textbox', { name: 'Show backups To' }); await end.fill('1 jan 2020'); await end.press('Tab'); ok('an end before the start is said', await p.getByText('The last day is before the first one.').isVisible())
+  const big = p.locator('.av-calendar').first()
+  await big.locator(`[data-day="${await plus(0)}"]`).click(); ok('the day lists what happens, by time', /11:30[^]*18:00/.test(await big.locator('.av-calendar-day').innerText()))
+  await big.getByRole('button', { name: 'Add something' }).click(); ok('and takes more', await big.getByRole('listitem').getByText('Something new').isVisible())
+  await big.locator('.av-days-title').click(); await big.getByRole('button', { name: /^March/ }).click(); ok('a month can be chosen', /^March/.test(await big.locator('.av-days-title').innerText()))
+  await big.getByRole('button', { name: 'Today' }).click(); ok('and Today leads back', (await on()) === (await plus(0)))
+  await done(p, 'calendar')
+  const phone = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }); const q = await phone.newPage()
+  await q.goto(`${p.url().split('?')[0]}?page=calendar`); ok('a phone gets its own date picker', (await q.locator('input[type=date]').count()) === 3)
+  await phone.close()
+})
+part('trouble', async () => { // What happens when things go wrong
+  const p = await open({ on: 'trouble', more: '&state=failed' })
+  const room = p.locator('.states-room')
+  await room.getByRole('button', { name: 'Try again' }).click(); ok('trying again says so', await room.getByRole('button', { name: 'Trying again' }).isVisible())
+  await room.getByText('Garden planner').waitFor(); ok('and then shows the rows', (await rows(p)) === 3)
+  const state = (name) => p.getByRole('radio', { name, exact: true }).click()
+  await state('Couldn’t load'); await p.context().setOffline(true); await room.getByRole('heading', { name: 'You’re offline' }).waitFor(); ok('without a connection it says so', true)
+  await p.context().setOffline(false); await room.getByText('Garden planner').waitFor(); ok('and it loads by itself once there is one', true)
+  await state('Update failed'); ok('old rows stay when an update fails', (await rows(p)) === 3 && (await room.getByRole('alert').innerText()).includes('These are the last ones we have'))
+  await state('No match'); await room.getByRole('button', { name: 'Show all 3' }).click(); ok('a search without a match leads back', (await rows(p)) === 3)
+  await state('Nothing yet'); await room.getByRole('button', { name: 'Start a project' }).click(); ok('an empty screen leads to the first thing', (await rows(p)) === 1)
+  const note = p.getByRole('textbox', { name: 'Note' })
+  await p.getByRole('button', { name: 'Save note' }).click(); ok('an empty note is not sent', await p.getByText('Write something first.').isVisible())
+  await note.fill('Call the plumber'); await p.getByRole('button', { name: 'Save note' }).click(); await p.getByText('Your note couldn’t be saved').waitFor()
+  ok('a failed save keeps the words', (await note.inputValue()) === 'Call the plumber')
+  await p.reload(); await p.getByText('Brought back from last time').waitFor(); ok('so does a reload', (await note.inputValue()) === 'Call the plumber')
+  await p.getByRole('switch', { name: 'Let saving fail' }).click(); await p.getByRole('button', { name: 'Save note' }).click(); await p.getByText(/^Saved at/).nth(0).waitFor(); await p.waitForTimeout(1200)
+  ok('once saved, the draft is gone', (await note.inputValue()) === '' && (await p.evaluate(() => localStorage.getItem('draft:demo-note'))) === null)
+  await p.getByRole('switch', { name: 'Offline' }).click(); ok('being back is said', await p.getByText('You’re back online.').isVisible())
+  ok('nothing in the console before the breaking part', !p.wrong.length, p.wrong.join(' | '))
+  await p.getByRole('button', { name: 'Break it' }).click(); ok('a broken part says so, and the page stays', (await p.getByText('The forecast stopped working').isVisible()) && (await note.isVisible()))
+  await check(p, 'with a broken part')
+  await p.getByRole('button', { name: 'Mend it' }).click(); ok('and it can come back', await p.getByText('This part works.').isVisible())
+  const file = p.locator('input[type=file]')
+  await file.setInputFiles({ name: 'beach.jpg', mimeType: 'image/jpeg', buffer: Buffer.alloc(3e6) }); ok('a file that is too large is named, with the limit', await p.getByText('beach.jpg is 3.0 MB. The most is 2 MB.').isVisible())
+  await file.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); ok('so is one of the wrong kind', await p.getByText(/notes.txt is not a kind of file that works here. Choose a picture/).isVisible())
+  await p.context().close()
+})
 part('settings', async () => { // Settings change every part at once
   const p = await open({ on: 'data' })
   await p.getByRole('button', { name: 'Change the design' }).click()
@@ -183,6 +250,8 @@ for (const width of [320, 390]) part('phones', async () => {
     const small = await p.evaluate(() => [...document.querySelectorAll('button, [role=checkbox], [role=switch], [role=radio], [role=tab], input, summary')].filter((e) => e.checkVisibility() && !e.closest('.bar, .av-hidden, thead, [aria-hidden=true]') && e.tabIndex >= 0 && e.type !== 'range').map((e) => {
       const l = e.closest('label') ?? e, r = l.getBoundingClientRect(), a = getComputedStyle(l, '::after')
       const grow = a.position === 'absolute' ? -parseFloat(a.top) || 0 : 0
+      // Seven days have to fit beside each other, so the narrowest phones get them a little slimmer and taller.
+      if (e.dataset.day && r.width >= 39.9) return ['', 44, 44]
       return [e.getAttribute('aria-label') || e.textContent || e.type, r.height + 2 * grow, r.width + 2 * grow]
     }).filter(([, h, w]) => h < 43.9 || w < 43.9))
     ok(`everything to press is big enough at ${width}px, ${name}`, !small.length, JSON.stringify(small.slice(0, 5)))

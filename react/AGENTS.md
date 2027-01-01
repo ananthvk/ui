@@ -60,7 +60,9 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 | Change how something is shown, right away | `<Segments>` | A select above a chart |
 | A small exact number | `<NumberField>` | A slider for a port or an amount of money |
 | About right is enough, and the effect shows at once | `<SliderField>`, with `exact` to allow typing too | |
-| A date | `<TextField type="date">` | A calendar of your own. The device has one |
+| A date | `<DateField>`. It can be typed, and phones open their own picker | A calendar for a birthday. Use `<TextField type="date">` |
+| A first and a last day | `<DateRangeField>` | Two loose date fields |
+| Show what happens on which day | `<Calendar entries>` | A calendar when a list of the next few things says it |
 | A file | `<FileField>` | |
 | A colour | `<ColourField>` | |
 | On or off, sent with a form | `<Checkbox>` | |
@@ -85,9 +87,45 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 | How full things are | `<Meters>`, or `<Meter>` in a table | |
 | Nothing there yet | `<Empty>` | An empty page |
 | Wait for content | `<Loading>`, or `loading` on a Table | A spinner over the page |
+| Say that a page or a part couldn't load, is closed or is gone | `<Trouble kind>` | A blank space, a code or a toast |
+| Keep one broken part from taking the page with it | `<Guard what="The forecast">` around it | A white page |
+| Say that the connection is gone | `<Offline />` once, at the top | A toast that leaves while it is still true |
+| Say how saving by itself went | `<Saved state>` | A toast after every letter |
+| Keep what someone is writing | `useDraft('reply-12')` | Losing it on a reload |
 | A form, or the one thing that needs something done | `<Panel>` | A panel around every group |
 | Long text | `<Article>` | |
 | Show things with the same facts | `<Table>` | A grid of cards |
+
+## Design the unhappy paths
+
+A demo always has data, a fast connection and short names. People don't. Every screen that shows or sends something needs all of these, built together with the normal one and looked at:
+
+| State | What the person gets | With |
+| --- | --- | --- |
+| Nothing yet | What belongs here, why it is worth it, and one button to begin | `Empty` |
+| Loading | Nothing for a moment, then the shape of what comes | `Loading` |
+| Slow | After ten seconds, that it takes longer than usual, and a way out | `Loading slow action` |
+| Couldn't load | What is missing, and "Try again". It also tries by itself once the connection is back | `Trouble` |
+| Couldn't update | The old content stays, with a line that says it is old | `Table error`, or a `Note` |
+| Offline | That it is so, and what happens to what they do now | `Offline` |
+| Couldn't save | Everything they typed, still there, and what to do | `Note tone="error"`, `useDraft` |
+| A field is wrong | Under that field, how to fix it | `error` |
+| Nothing found | The words they searched for, and a way back to everything | Table and Search do it |
+| No access, signed out, not found | Who can help, or where to go from here | `Trouble kind` |
+| A part breaks | Only that part is replaced | `Guard` |
+| One, many, very long | "1 service", a name of 60 letters, 10,000 rows | Try them |
+
+How to write the words:
+
+- First what happened, in the words of the person's task: "Your note couldn't be saved". Then what to do: "Check your connection and save again."
+- Say whether anything is lost. "Nothing you wrote is lost" is often the sentence they need most. Only say it when it is true.
+- Never "Something went wrong", "Oops", "invalid", "failed to fetch" or a bare code. A code for support goes into `details`.
+- Don't blame: "Use 1 to 65535", not "You entered a wrong port".
+- Don't guess at a cause. If you don't know whether it is the connection or the server, name both or neither.
+- An empty screen invites: say what it will hold and what the first step is. "No data" is not an empty screen.
+- Nothing on a screen may look like success that didn't happen, or like an empty list when loading failed.
+
+Before you finish, make each one happen: turn the network off in the browser, let a request fail, slow it down, and start with an empty account.
 
 ## Parts
 
@@ -133,6 +171,15 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 
 **NumberField, SliderField, FileField, ColourField.** `min`, `max`, `step`, and `after="copies"` or `unit=" MB/s"`. SliderField runs `onDone` once it is let go, for saving. FileField is a real file input, so it is sent with its form, and `onFiles` gives the files. ColourField takes and gives `#rrggbb`.
 
+FileField also takes `maxSize` in MB. It names the file that is too large or of the wrong kind.
+
+**DateField, DateRangeField, Calendar.** Dates are words such as `2027-01-04`, never `Date` objects, so they don't slip a day between time zones. `min`, `max` and `off={(day) => full.has(day)}` say what can't be chosen. DateField reads "4 jan", "4/1/27" and "tomorrow". Its `value` is null for none, and the form sends it as `name`. DateRangeField has `value={{ from, to }}`, and `names` for a form. `locale="en-US"` changes the names and the order of typed numbers, and `weekStart={0}` starts on Sunday. Calendar with `entries={[{ day, title, time, href, tone }]}` is large, lists the chosen day beside itself, and becomes small marks and a list on a phone. Use `tone="main"` for the one thing to notice. `today()`, `addDays()` and `addMonths()` help with the days.
+
+```tsx
+<DateField label="Start on" name="start" min={today()} value={day} onValueChange={setDay} />
+<Calendar entries={jobs}>{(day) => <Button onClick={() => add(day)}>Add a job</Button>}</Calendar>
+```
+
 **Dialog.** `title`, `text`, `trigger`, `size="wide"`, and `buttons` or `children` as a function that gets `close`. A sheet on phones and a box on computers. `hold` keeps it open on a press outside.
 
 ```tsx
@@ -155,7 +202,17 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 
 **Article, Code, Quote, Keys, Tag, Folds, Panel.** Article takes plain HTML inside. `Code` has `code`, `file`, `plain` for output, and a Copy button. Folds are questions that open. `<Panel full>` is filled with the accent, once on a page at most, and the parts inside change their colours with it.
 
-**Loading, Empty.** Loading stays away for the first moments. Empty says what is missing in `title`, how to get there in `text`, and has one button in `action`.
+**Loading, Empty.** Loading stays away for the first moments. Empty says what is missing in `title`, how to get there in `text`, and has one button in `action`. Loading with `slow` says so after ten seconds (`slowAfter`), and `action` is the way out.
+
+**Trouble, Guard, Offline, Saved, useDraft.** Trouble has `kind` `failed` (the default), `offline`, `denied`, `ended`, `missing` or `broken`, and `what` in plain words, such as "Your projects". It writes the sentences, and `title` and `text` replace them. `onRetry` gives the button, and runs by itself when the connection returns. `small` is for a part of a page, `level` sets the heading. Guard shows a Trouble in place of a part that broke. `resetKey` tries again when it changes, and `onError` is for your log. Saved has `state` `saving`, `saved`, `kept` (on this device) or `failed`. `useDraft(key)` gives `value`, `set`, `clear` and `restored`. Clear it once the text is sent, and never keep passwords, cards or codes with it. `useOnline()` is there for anything else.
+
+```tsx
+if (error) return <Trouble what="Your projects" onRetry={load} />
+if (!projects) return <Loading slow />
+if (!projects.length) return <Empty title="No projects yet" text="A project keeps the notes and files of one thing together." action={<Button kind="main">Start a project</Button>} />
+```
+
+Charts take `null` for a missing number and leave a gap there, and `empty` says what to expect while there are none. A Table that has rows keeps them when an update fails.
 
 **GameScreen.** The screen around a game: `title`, `text` on how to win, the large buttons (`<Button big>`) as children, and the real `board`. Set `playing` and `says` once a round runs. It opens filled with the accent and eases to the normal colours at the first press, once for each visit.
 
@@ -166,6 +223,7 @@ Use the variables, never raw colours or sizes: `--bg`, `--surface`, `--heading`,
 - No cards around everything, no gradients, glows or emoji icons, and no small capital labels above headings.
 - Icons are Phosphor: bold in buttons, menus and fields, duotone where they stand large, fill for the selected one.
 - One thing on a screen is clearly the loudest. Things you press are at least 44px.
+- Every state of "Design the unhappy paths" exists.
 - Check it at 390px and 1280px, in light and dark, and with only the keyboard.
 
 ## Without React
