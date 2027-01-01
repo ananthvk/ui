@@ -46,4 +46,4 @@ Only when the owner says so, each time. No key or password is kept anywhere.
 
 Step 2 needs the action to be a trusted publisher of the package. That is set once, by the owner: `npx npm@latest trust github @ananthvk/ui --repo ananthvk/ui --file publish.yml --allow-stage-publish`. It lapses when nothing is published within two days, so do it together with a new version. Never allow `npm publish` there, because that would skip the owner.
 
-The very first version had to come from the owner's computer: `npm publish` with the address of the package file in the GitHub release.
+The very first version has to come from the owner's computer, because npm only trusts an action once the package exists: make the file with `npm pack` in `react/`, then `npm login` and `npm publish ./ananthvk-ui-0.1.0.tgz`.
