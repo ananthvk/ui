@@ -28,9 +28,11 @@ export interface ColourFieldProps extends FieldWords {
   /** Goes back to no colour of its own. Shows a button for it. */
   onClear?: () => void
   clearLabel?: string
+  /** Leaves out the wheel, when the page already has one for this colour. */
+  noWheel?: boolean
 }
 /** Any colour: typed as #70CFFF or oklch(0.8 0.12 230), or picked on a wheel that opens below. */
-export function ColourField({ label, hint, error, className, value, onValueChange, onClear, clearLabel = 'Clear' }: ColourFieldProps) {
+export function ColourField({ label, hint, error, className, value, onValueChange, onClear, clearLabel = 'Clear', noWheel }: ColourFieldProps) {
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState<string | null>(null)
   const [bad, setBad] = useState(false)
@@ -44,9 +46,9 @@ export function ColourField({ label, hint, error, className, value, onValueChang
       <Base.Root invalid={bad || !!error}>
       <Base.Label className="av-label">{label}</Base.Label>
       <div className="av-colour">
-        <button type="button" className="av-swatch" aria-expanded={open} aria-label={typeof label === 'string' ? `${label}, pick on a wheel` : 'Pick on a wheel'} style={{ backgroundColor: value }} onClick={() => setOpen(!open)} />
+        {noWheel ? <span className="av-swatch" style={{ backgroundColor: value }} /> : <button type="button" className="av-swatch" aria-expanded={open} aria-label={typeof label === 'string' ? `${label}, pick on a wheel` : 'Pick on a wheel'} style={{ backgroundColor: value }} onClick={() => setOpen(!open)} />}
         <Base.Control ref={input} className="av-input" spellCheck={false} autoComplete="off" value={shown} onValueChange={(text) => { setTyped(text); const hex = text.trim().replace('#', '').length === 3 ? null : readAnyColour(text); if (hex) { setBad(false); onValueChange(hex.toUpperCase()) } }} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') { const hex = readAnyColour(shown); if (hex) onValueChange(hex.toUpperCase()); done() } }} />
-        {onClear && <button type="button" className="av-link" onClick={onClear}>{clearLabel}</button>}
+        {onClear && <button type="button" className="av-link" aria-label={typeof label === 'string' ? `${clearLabel}, ${label}` : undefined} onClick={onClear}>{clearLabel}</button>}
       </div>
       <Below hint={hint} error={error ?? (bad && 'Write it like #70CFFF or oklch(0.8 0.12 230).')} />
       </Base.Root>

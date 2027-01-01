@@ -17,26 +17,43 @@ export interface ThemeProps extends Omit<ComponentPropsWithRef<'div'>, 'children
   design?: DesignOptions
   /** Which theme to show. Without it, design.start decides. */
   mode?: 'light' | 'dark' | 'device'
+  /**
+   * This part of the page stands for a whole screen, such as a preview. Dialogs and messages stay in it, and what phones
+   * show differently depends on its width and not on the window. Give it a height, and put what scrolls in an element inside.
+   */
+  inside?: boolean
   /** For a site with a content security policy. */
   nonce?: string
   children: ReactNode
 }
 
+// Several areas with one design, such as examples beside a setting, work it out once.
+const made = new Map<string, { design: Design; css: string; id: string }>()
+function make(key: string, options: DesignOptions | undefined, device: boolean, inside: boolean) {
+  const before = made.get(key)
+  if (before) return before
+  const design = createDesign({ ...options, ...(device ? { start: 'device' as const } : {}) })
+  const id = hash(key)
+  const now = { design, id, css: themeCSS(design, `[data-design="${id}"][data-design]`, inside) }
+  if (made.size > 7) made.delete(made.keys().next().value!)
+  made.set(key, now)
+  return now
+}
+
 /** Gives everything inside a design. Use one for the whole site, or several on one page. */
-export function Theme({ design: options, mode, nonce, className, children, ...rest }: ThemeProps) {
+export function Theme({ design: options, mode, inside = false, nonce, className, children, ...rest }: ThemeProps) {
   const [layer, setLayer] = useState<HTMLElement | null>(null)
-  const key = JSON.stringify([options ?? {}, mode === 'device'])
-  const { design, css, id } = useMemo(() => {
-    const design = createDesign({ ...options, ...(mode === 'device' ? { start: 'device' as const } : {}) })
-    const id = hash(key)
-    return { design, id, css: themeCSS(design, `[data-design="${id}"][data-design]`) }
+  const key = JSON.stringify([options ?? {}, mode === 'device', ...(inside ? [true] : [])])
+  const { design, css, id } = useMemo(
+    () => make(key, options, mode === 'device', inside),
     // The options are often written in place, so their content counts and not the object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+    [key],
+  )
   const around = useMemo(() => ({ layer: layer ?? undefined, design }), [layer, design])
   return (
     <Context value={around}>
-      <div {...rest} className={`av-page${className ? ` ${className}` : ''}`} data-design={id} data-theme={mode === 'device' ? undefined : mode}>
+      <div {...rest} className={`av-page${inside ? ' av-inside' : ''}${className ? ` ${className}` : ''}`} data-design={id} data-theme={mode === 'device' ? undefined : mode}>
         <style nonce={nonce} dangerouslySetInnerHTML={{ __html: css }} />
         {children}
         <div ref={setLayer} className="av-layer" />

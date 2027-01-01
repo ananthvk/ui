@@ -90,10 +90,10 @@ const choices = (d: Design, v: Record<string, string>): Record<string, string> =
 }
 // Text follows the size its reader set in the browser. Everything else stays in px.
 const text = /^--(body|small|h[1-6]|article-size|code-size|button-size|game-title)$/
-const rem = (v: string) => v.replaceAll('cqw', 'vw').replace(/([\d.]+)px/g, (_, n: string) => `${Number((Number(n) / 16).toFixed(4))}rem`)
-const values = (d: Design, t: Theme): Record<string, string> => ({
+const rem = (v: string, inside: boolean) => (inside ? v : v.replaceAll('cqw', 'vw')).replace(/([\d.]+)px/g, (_, n: string) => `${Number((Number(n) / 16).toFixed(4))}rem`)
+const values = (d: Design, t: Theme, inside: boolean): Record<string, string> => ({
   'color-scheme': t ? 'dark' : 'light',
-  ...Object.fromEntries(Object.entries({ ...tokens(d, t), ...choices(d, tokens(d, t) as Record<string, string>) }).map(([k, v]) => [k, text.test(k) ? rem(v as string) : (v as string)])),
+  ...Object.fromEntries(Object.entries({ ...tokens(d, t), ...choices(d, tokens(d, t) as Record<string, string>) }).map(([k, v]) => [k, text.test(k) ? rem(v as string, inside) : (v as string)])),
 })
 const block = (selector: string, v: Record<string, string>) => `${selector} {\n${Object.entries(v).map(([k, x]) => `  ${k}: ${x};`).join('\n')}\n}`
 const names = ['light', 'dark'] as const
@@ -101,18 +101,19 @@ const names = ['light', 'dark'] as const
 /**
  * The design as CSS variables. data-theme="light" or "dark" on the element, or on anything inside it, picks the theme.
  * Without it the design's own start is used, and with start 'device' the setting of the device.
+ * inside is for a part of a page that stands for a whole screen: its large text follows the width of that part, which has to be a container.
  */
-export function themeCSS(design: Design, scope = ':root'): string {
+export function themeCSS(design: Design, scope = ':root', inside = false): string {
   const shown: Theme[] = design.themes === 'both' ? [0, 1] : [design.themes === 'dark' ? 1 : 0]
   const first: Theme = shown.length === 1 ? shown[0]! : design.start === 'dark' ? 1 : 0
-  const all = [values(design, 0), values(design, 1)] as const
+  const all = [values(design, 0, inside), values(design, 1, inside)] as const
   const own = (t: Theme) => (shown.length === 1 ? {} : Object.fromEntries(Object.entries(all[t]).filter(([k, v]) => all[t ? 0 : 1][k] !== v)))
   const out = [block(scope, all[first])]
   // A theme inside a theme has values of its own, so the outer one leaves it alone.
-  const inside = (t: Theme) => `${scope}[data-theme="${names[t]}"], :where(${scope}) [data-theme="${names[t]}"]:not([data-design])`
+  const within = (t: Theme) => `${scope}[data-theme="${names[t]}"], :where(${scope}) [data-theme="${names[t]}"]:not([data-design])`
   if (shown.length > 1) {
     if (design.start === 'device') out.push(`@media (prefers-color-scheme: dark) {\n${block(`${scope}:not([data-theme])`, own(1))}\n}`)
-    for (const t of shown) out.push(block(inside(t), own(t)))
+    for (const t of shown) out.push(block(within(t), own(t)))
   }
   out.push(`@media (prefers-reduced-motion: reduce) {\n  ${scope} { --time-quick: 0ms; --time-move: 0ms; --game-ease: 0ms; }\n}`)
   return out.join('\n') + '\n'
@@ -122,6 +123,7 @@ export function themeCSS(design: Design, scope = ':root'): string {
 export const propsFor = (d: Design): string[] => [
   ...(d.nav === 'bar' ? [] : [`<AppFrame nav="${d.nav}">`]), ...(d.table === 'rows' ? [] : [`<Table narrow="${d.table}">`]),
   ...(d.chart.way === 'up' ? [] : ['<BarChart way="across">']), ...(d.game.opening ? [] : ['<GameScreen opening={false}>']),
+  ...(d.toast.place === 'inline' ? ['<Messages place="inline">'] : []),
 ]
 
 /** The font files a design uses, as paths in this package. Import each one. */

@@ -118,6 +118,8 @@ part('fields', async () => { // Fields of every kind
   await speed.focus(); await p.keyboard.press('ArrowRight'); ok('arrows move a slider', (await speed.inputValue()) === '65', await speed.inputValue())
   const exact = p.getByRole('textbox', { name: /^Corner/ })
   await exact.fill('21'); await p.keyboard.press('Enter'); ok('a slider takes an exact number', (await p.getByRole('slider', { name: /^Corner/ }).inputValue()) === '21')
+  const most = await p.getByRole('slider', { name: /^Corner/ }).getAttribute('max')
+  await exact.fill('900'); await p.keyboard.press('Tab'); ok('a slider says why a number moved back', (await exact.inputValue()) === most && await p.getByText(`${most} is the most it can be.`).isVisible(), await exact.inputValue())
   await p.getByRole('radio', { name: 'Week', exact: true }).focus(); await p.keyboard.press('ArrowRight'); ok('arrows move between a few', (await focused(p)) === 'Month', await focused(p))
   await p.getByRole('radio', { name: /^Every week/ }).click(); ok('one of a few can be picked', (await p.getByRole('radio', { name: /^Every week/ }).getAttribute('aria-checked')) === 'true' && (await p.getByRole('radio', { name: /^Every night/ }).getAttribute('aria-checked')) === 'false')
   await p.locator('input[type=file]').setInputFiles({ name: 'server.pem', mimeType: 'text/plain', buffer: Buffer.from('example') }); ok('a chosen file is named', await p.getByText('server.pem').first().isVisible())
@@ -128,6 +130,19 @@ part('fields', async () => { // Fields of every kind
   await check(p, 'with the colour wheel open')
   await p.keyboard.press('Tab'); await p.getByRole('button', { name: 'Settings', exact: true }).focus(); await p.waitForTimeout(700); ok('an icon button shows its name on focus', await p.locator('.av-tip', { hasText: 'Settings' }).isVisible())
   await done(p, 'fields')
+})
+part('inside', async () => { // A part of a page that stands for a screen
+  const p = await open({ on: 'messages' }), area = p.locator('.phone')
+  const within = async (what) => { const a = await area.boundingBox(), b = await what.boundingBox(); return b.x >= a.x - 1 && b.y >= a.y - 1 && b.x + b.width <= a.x + a.width + 1 && b.y + b.height <= a.y + a.height + 1 }
+  await area.getByRole('button', { name: 'Share album' }).click(); const shown = area.locator('.av-toast'); await shown.waitFor(); await p.waitForTimeout(100)
+  ok('its messages stay in it', await within(shown) && (await p.locator('.av-toast').count()) === 1)
+  await check(p, 'with a message in the area')
+  await p.keyboard.press('Control+k'); const find = p.getByRole('dialog').getByRole('combobox'); await find.waitFor(); ok('a message never holds back the search', await find.isVisible()); await p.keyboard.press('Escape'); await find.waitFor({ state: 'detached' })
+  await area.getByRole('button', { name: 'Delete album' }).click(); const question = area.getByRole('alertdialog'); await question.waitFor(); await p.waitForTimeout(100)
+  ok('so do its questions, across its whole width', await within(question) && (await question.boundingBox()).width > 350, JSON.stringify(await question.boundingBox()))
+  await check(p, 'with a question in the area')
+  await question.getByRole('button', { name: 'Delete' }).click(); await area.getByText('Album deleted').waitFor(); ok('and its answers', true)
+  await done(p, 'inside')
 })
 part('around', async () => { // Getting around
   const p = await open({ on: 'around' })
