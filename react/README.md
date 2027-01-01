@@ -2,6 +2,8 @@
 
 React components in four looks and any accent colour: button, field, menu, message and table. Behaviour comes from [Base UI](https://base-ui.com), the looks from [ananthvk design](https://design.ananthvk.com).
 
+![The table in four looks](https://raw.githubusercontent.com/ananthvk/ui/HEAD/pictures/looks.webp)
+
 ```
 npm install @ananthvk/ui
 ```

@@ -32,6 +32,10 @@ node ../tools/sync.mjs                 # takes the newest values from https://de
 5. Say in `react/AGENTS.md` when to use it, and when not.
 6. Write the reason for choices that can't be seen in the code in `DECISIONS.md`.
 
+## Pictures
+
+`pictures/` is for the READMEs. Take them from the example page, or from the design site with "Your version" on, never with "ananthvk" on, because that one shows things that are not for copying. Look at each one before it goes in.
+
 ## Publish
 
 Only when the owner says so, each time. No key or password is kept anywhere.
