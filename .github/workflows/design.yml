@@ -1,0 +1,27 @@
+# Takes the newest design from its public site and offers it as a pull request. Nothing is published.
+name: Update the design
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/sync.mjs
+      - run: cd react && npm ci && npm run typecheck && npm test
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "Nothing new."; exit 0; fi
+          version=$(node -p "require('./design/version.json').design")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B design-update
+          git add design react/src/system react/fonts
+          git commit -m "Design $version"
+          git push -f origin design-update
+          gh pr create --title "Design $version" --body "The newest values from https://design.ananthvk.com. Look at the example page before merging." || echo "The pull request is already open and has the new values."

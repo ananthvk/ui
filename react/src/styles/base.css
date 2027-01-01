@@ -1,0 +1,14 @@
+/* The page itself: text, headings and links. It is in a layer, so any rule of a site wins over it. */
+@layer base {
+  *, ::before, ::after { min-width: 0; }
+  body, .av-page { background: var(--bg); color: var(--ink); font: 400 var(--body) / var(--leading) var(--font); }
+  body { min-height: 100dvh; }
+  :is(h1, h2, h3, h4, h5, h6) { font-family: var(--display); font-weight: var(--heading-weight); font-stretch: var(--heading-width); line-height: var(--heading-leading-small); letter-spacing: var(--heading-tracking-small); color: var(--heading); text-wrap: balance; }
+  :is(h1, h2) { line-height: var(--heading-leading); letter-spacing: var(--heading-tracking); }
+  h1 { font-size: var(--h1); } h2 { font-size: var(--h2); } h3 { font-size: var(--h3); } h4 { font-size: var(--h4); } h5 { font-size: var(--h5); } h6 { font-size: var(--h6); }
+  p { max-width: var(--measure); text-wrap: pretty; }
+  a { color: var(--link); text-decoration-color: var(--link-line); text-underline-offset: .2em; }
+  :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
+  a:focus-visible { outline-offset: max(3px, var(--focus-gap)); }
+  * { scrollbar-color: var(--scroll) transparent; }
+}

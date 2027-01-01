@@ -1,0 +1,1368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://design.ananthvk.com/schema.json",
+  "title": "Design system settings",
+  "type": "object",
+  "properties": {
+    "look": {
+      "type": "string",
+      "enum": [
+        "drawn",
+        "fullColour",
+        "annotated",
+        "earlier"
+      ],
+      "description": "Fills in colour, lettering and shape settings at once, before anything else in the same change. drawn is Drawn, fullColour is Full colour, annotated is Annotated, earlier is Quiet."
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 60,
+      "description": "Name used in the exports."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "site",
+        "app",
+        "portfolio",
+        "game"
+      ],
+      "description": "What it is for: site is blog or docs, app is app or dashboard, portfolio is portfolio, game is game. Setting it also fills in space, and heading sizes unless the look has its own."
+    },
+    "mark": {
+      "type": "object",
+      "properties": {
+        "svg": {
+          "type": "string",
+          "description": "SVG source of the mark. It is cleaned first. Empty uses the symbol."
+        },
+        "ink": {
+          "type": "string",
+          "enum": [
+            "text",
+            "own"
+          ],
+          "description": "Colour the mark like headings, or keep its own colours."
+        },
+        "symbol": {
+          "type": "string",
+          "enum": [
+            "quarter",
+            "rings",
+            "steps",
+            "petal",
+            "gate",
+            "pair"
+          ],
+          "description": "Stand in symbol."
+        }
+      },
+      "additionalProperties": false
+    },
+    "themes": {
+      "type": "string",
+      "enum": [
+        "both",
+        "dark",
+        "light"
+      ],
+      "description": "Which themes the design has."
+    },
+    "start": {
+      "type": "string",
+      "enum": [
+        "dark",
+        "light",
+        "device"
+      ],
+      "description": "Which theme opens first."
+    },
+    "linked": {
+      "type": "boolean",
+      "description": "Both themes share their colour choices."
+    },
+    "accentOn": {
+      "type": "string",
+      "enum": [
+        "actions",
+        "press",
+        "fields",
+        "notes"
+      ],
+      "description": "What the accent is for: actions and the current page, only things you press, whole areas, or notes that point at things."
+    },
+    "colour": {
+      "type": "object",
+      "description": "Values here go to both themes. Use light or dark inside it to change one.",
+      "properties": {
+        "seed": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "The colour everything starts from, as hex."
+        },
+        "harmony": {
+          "type": "string",
+          "enum": [
+            "neighboursOpposite",
+            "complement",
+            "split",
+            "triad",
+            "square",
+            "rectangle",
+            "analogous",
+            "wide",
+            "close",
+            "analogousOpposite",
+            "aroundOpposite",
+            "doubleSplit",
+            "pentagon",
+            "hexagon",
+            "single",
+            "own"
+          ],
+          "description": "How the related colours sit around the OKLCH wheel from the start colour. \"own\" uses the list in own."
+        },
+        "own": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "A related colour."
+          },
+          "maxItems": 6,
+          "description": "Related colours picked by hand. Used when harmony is \"own\"."
+        },
+        "pick": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "Which of the related colours is the one accent. 0 is the start colour itself."
+        },
+        "angle": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -180,
+          "maximum": 180,
+          "description": "An exact angle from the start colour for the accent. It replaces harmony and pick. null turns it off."
+        },
+        "fill": {
+          "type": "string",
+          "enum": [
+            "readable",
+            "vivid",
+            "ink"
+          ],
+          "description": "Main buttons use the accent, always its bright version, or the solid text colour."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "calm",
+            "strong"
+          ],
+          "description": "How strong success, warning and error look."
+        },
+        "background": {
+          "type": "string",
+          "description": "\"default\" is cream in light and near black in dark, \"tint\" has a hint of the accent, \"deep\" is a deep shade of the accent in dark and cream in light. Or a hex colour, set for one theme."
+        },
+        "text": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "accent"
+          ],
+          "description": "Text in neutral colours, or a near black shade of the accent in light and cream in dark."
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "grey",
+            "warm",
+            "accent"
+          ],
+          "description": "What panels, code blocks and dividers are mixed from in light: the text colour, a warm neutral, or the accent."
+        },
+        "panel": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "Panel strength in percent."
+        },
+        "line": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Divider strength in percent."
+        },
+        "dim": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 90,
+          "description": "How dark the page behind a dialog gets, in percent."
+        },
+        "over": {
+          "type": "object",
+          "description": "Exact colours that replace the worked out ones. Used as they are, so check the contrast.",
+          "properties": {
+            "background": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for background. null goes back to the worked out colour."
+            },
+            "heading": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for headings. null goes back to the worked out colour."
+            },
+            "ink": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for body text. null goes back to the worked out colour."
+            },
+            "muted": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for quiet text. null goes back to the worked out colour."
+            },
+            "accent": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for accent. null goes back to the worked out colour."
+            },
+            "success": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for success. null goes back to the worked out colour."
+            },
+            "warning": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for warning. null goes back to the worked out colour."
+            },
+            "error": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Exact colour for error. null goes back to the worked out colour."
+            }
+          },
+          "additionalProperties": false
+        },
+        "light": {
+          "type": "object",
+          "description": "Values for the light theme only.",
+          "properties": {
+            "seed": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "The colour everything starts from, as hex."
+            },
+            "harmony": {
+              "type": "string",
+              "enum": [
+                "neighboursOpposite",
+                "complement",
+                "split",
+                "triad",
+                "square",
+                "rectangle",
+                "analogous",
+                "wide",
+                "close",
+                "analogousOpposite",
+                "aroundOpposite",
+                "doubleSplit",
+                "pentagon",
+                "hexagon",
+                "single",
+                "own"
+              ],
+              "description": "How the related colours sit around the OKLCH wheel from the start colour. \"own\" uses the list in own."
+            },
+            "own": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "A related colour."
+              },
+              "maxItems": 6,
+              "description": "Related colours picked by hand. Used when harmony is \"own\"."
+            },
+            "pick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6,
+              "description": "Which of the related colours is the one accent. 0 is the start colour itself."
+            },
+            "angle": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": -180,
+              "maximum": 180,
+              "description": "An exact angle from the start colour for the accent. It replaces harmony and pick. null turns it off."
+            },
+            "fill": {
+              "type": "string",
+              "enum": [
+                "readable",
+                "vivid",
+                "ink"
+              ],
+              "description": "Main buttons use the accent, always its bright version, or the solid text colour."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "calm",
+                "strong"
+              ],
+              "description": "How strong success, warning and error look."
+            },
+            "background": {
+              "type": "string",
+              "description": "\"default\" is cream in light and near black in dark, \"tint\" has a hint of the accent, \"deep\" is a deep shade of the accent in dark and cream in light. Or a hex colour, set for one theme."
+            },
+            "text": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "accent"
+              ],
+              "description": "Text in neutral colours, or a near black shade of the accent in light and cream in dark."
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "grey",
+                "warm",
+                "accent"
+              ],
+              "description": "What panels, code blocks and dividers are mixed from in light: the text colour, a warm neutral, or the accent."
+            },
+            "panel": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20,
+              "description": "Panel strength in percent."
+            },
+            "line": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Divider strength in percent."
+            },
+            "dim": {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 90,
+              "description": "How dark the page behind a dialog gets, in percent."
+            },
+            "over": {
+              "type": "object",
+              "description": "Exact colours that replace the worked out ones. Used as they are, so check the contrast.",
+              "properties": {
+                "background": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for background. null goes back to the worked out colour."
+                },
+                "heading": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for headings. null goes back to the worked out colour."
+                },
+                "ink": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for body text. null goes back to the worked out colour."
+                },
+                "muted": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for quiet text. null goes back to the worked out colour."
+                },
+                "accent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for accent. null goes back to the worked out colour."
+                },
+                "success": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for success. null goes back to the worked out colour."
+                },
+                "warning": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for warning. null goes back to the worked out colour."
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for error. null goes back to the worked out colour."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "dark": {
+          "type": "object",
+          "description": "Values for the dark theme only.",
+          "properties": {
+            "seed": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "The colour everything starts from, as hex."
+            },
+            "harmony": {
+              "type": "string",
+              "enum": [
+                "neighboursOpposite",
+                "complement",
+                "split",
+                "triad",
+                "square",
+                "rectangle",
+                "analogous",
+                "wide",
+                "close",
+                "analogousOpposite",
+                "aroundOpposite",
+                "doubleSplit",
+                "pentagon",
+                "hexagon",
+                "single",
+                "own"
+              ],
+              "description": "How the related colours sit around the OKLCH wheel from the start colour. \"own\" uses the list in own."
+            },
+            "own": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "description": "A related colour."
+              },
+              "maxItems": 6,
+              "description": "Related colours picked by hand. Used when harmony is \"own\"."
+            },
+            "pick": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6,
+              "description": "Which of the related colours is the one accent. 0 is the start colour itself."
+            },
+            "angle": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": -180,
+              "maximum": 180,
+              "description": "An exact angle from the start colour for the accent. It replaces harmony and pick. null turns it off."
+            },
+            "fill": {
+              "type": "string",
+              "enum": [
+                "readable",
+                "vivid",
+                "ink"
+              ],
+              "description": "Main buttons use the accent, always its bright version, or the solid text colour."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "calm",
+                "strong"
+              ],
+              "description": "How strong success, warning and error look."
+            },
+            "background": {
+              "type": "string",
+              "description": "\"default\" is cream in light and near black in dark, \"tint\" has a hint of the accent, \"deep\" is a deep shade of the accent in dark and cream in light. Or a hex colour, set for one theme."
+            },
+            "text": {
+              "type": "string",
+              "enum": [
+                "neutral",
+                "accent"
+              ],
+              "description": "Text in neutral colours, or a near black shade of the accent in light and cream in dark."
+            },
+            "tone": {
+              "type": "string",
+              "enum": [
+                "grey",
+                "warm",
+                "accent"
+              ],
+              "description": "What panels, code blocks and dividers are mixed from in light: the text colour, a warm neutral, or the accent."
+            },
+            "panel": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20,
+              "description": "Panel strength in percent."
+            },
+            "line": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Divider strength in percent."
+            },
+            "dim": {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 90,
+              "description": "How dark the page behind a dialog gets, in percent."
+            },
+            "over": {
+              "type": "object",
+              "description": "Exact colours that replace the worked out ones. Used as they are, so check the contrast.",
+              "properties": {
+                "background": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for background. null goes back to the worked out colour."
+                },
+                "heading": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for headings. null goes back to the worked out colour."
+                },
+                "ink": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for body text. null goes back to the worked out colour."
+                },
+                "muted": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for quiet text. null goes back to the worked out colour."
+                },
+                "accent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for accent. null goes back to the worked out colour."
+                },
+                "success": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for success. null goes back to the worked out colour."
+                },
+                "warning": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for warning. null goes back to the worked out colour."
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Exact colour for error. null goes back to the worked out colour."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "fonts": {
+      "type": "object",
+      "properties": {
+        "display": {
+          "type": "string",
+          "description": "Font for headings. Included: Gabarito, Plus Jakarta Sans, IBM Plex Sans, Figtree, Nunito, Archivo, Source Serif 4, Newsreader, Literata, Besley, Bitter, Pixelify Sans, Commit Mono, IBM Plex Mono, JetBrains Mono, Iosevka, Recursive Mono, Monaspace Neon, Source Code Pro, Fira Code. Any other name works if the project loads that font."
+        },
+        "text": {
+          "type": "string",
+          "description": "Font for the interface and short text. Included: Gabarito, Plus Jakarta Sans, IBM Plex Sans, Figtree, Nunito, Archivo, Source Serif 4, Newsreader, Literata, Besley, Bitter, Pixelify Sans, Commit Mono, IBM Plex Mono, JetBrains Mono, Iosevka, Recursive Mono, Monaspace Neon, Source Code Pro, Fira Code. Any other name works if the project loads that font."
+        },
+        "article": {
+          "type": "string",
+          "description": "Font for long articles. Included: Gabarito, Plus Jakarta Sans, IBM Plex Sans, Figtree, Nunito, Archivo, Source Serif 4, Newsreader, Literata, Besley, Bitter, Pixelify Sans, Commit Mono, IBM Plex Mono, JetBrains Mono, Iosevka, Recursive Mono, Monaspace Neon, Source Code Pro, Fira Code. Any other name works if the project loads that font."
+        },
+        "code": {
+          "type": "string",
+          "description": "Font for code. Included: Commit Mono, IBM Plex Mono, JetBrains Mono, Iosevka, Recursive Mono, Monaspace Neon, Source Code Pro, Fira Code. Any other name works if the project loads that font."
+        }
+      },
+      "additionalProperties": false
+    },
+    "headingWeight": {
+      "type": "number",
+      "minimum": 400,
+      "maximum": 800,
+      "description": "Heading weight."
+    },
+    "headingWidth": {
+      "type": "number",
+      "minimum": 62,
+      "maximum": 125,
+      "description": "Heading width in percent. Only fonts with several widths follow it, such as Archivo."
+    },
+    "headingPhone": {
+      "type": "number",
+      "minimum": 0.3,
+      "maximum": 1,
+      "description": "How much of the difference between heading sizes is left on a phone. 1 keeps the sizes."
+    },
+    "headingLeading": {
+      "type": "number",
+      "minimum": 0.9,
+      "maximum": 1.8,
+      "description": "Heading line height."
+    },
+    "headingTracking": {
+      "type": "number",
+      "minimum": -0.08,
+      "maximum": 0.08,
+      "description": "Heading letter space in em."
+    },
+    "body": {
+      "type": "number",
+      "minimum": 12,
+      "maximum": 24,
+      "description": "Body text in px."
+    },
+    "leading": {
+      "type": "number",
+      "minimum": 1.1,
+      "maximum": 2.2,
+      "description": "Body line height."
+    },
+    "measure": {
+      "type": "number",
+      "minimum": 30,
+      "maximum": 100,
+      "description": "Widest line of text in ch."
+    },
+    "small": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 18,
+      "description": "Small text in px."
+    },
+    "sizes": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 8,
+        "maximum": 140,
+        "description": "px"
+      },
+      "minItems": 6,
+      "maxItems": 6,
+      "description": "Heading sizes from h1 to h6 in px."
+    },
+    "article": {
+      "type": "object",
+      "description": "Long text, such as a blog post. Headings, interface and code keep their own fonts.",
+      "properties": {
+        "size": {
+          "type": "number",
+          "minimum": 14,
+          "maximum": 26,
+          "description": "px"
+        },
+        "leading": {
+          "type": "number",
+          "minimum": 1.2,
+          "maximum": 2.2,
+          "description": "Line height."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 40,
+          "maximum": 100,
+          "description": "Widest line in ch."
+        }
+      },
+      "additionalProperties": false
+    },
+    "codeSize": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 22,
+      "description": "Code in px."
+    },
+    "codeLeading": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 2.2,
+      "description": "Code line height."
+    },
+    "ligatures": {
+      "type": "boolean",
+      "description": "Joined symbols in code."
+    },
+    "syntax": {
+      "type": "string",
+      "enum": [
+        "related",
+        "accent",
+        "plain"
+      ],
+      "description": "Colours in code: the neighbours and the opposite of the accent on the wheel, the accent for keywords only, or no colours."
+    },
+    "unit": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 8,
+      "description": "Base of the nine space steps in px."
+    },
+    "space": {
+      "type": "object",
+      "description": "Presets: Compact {\"gap\":12,\"row\":8,\"section\":28,\"gutter\":24,\"card\":16}, Balanced {\"gap\":16,\"row\":12,\"section\":40,\"gutter\":40,\"card\":24}, Spacious {\"gap\":24,\"row\":16,\"section\":56,\"gutter\":64,\"card\":32}.",
+      "properties": {
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Between elements in px."
+        },
+        "row": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "List rows in px."
+        },
+        "section": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 140,
+          "description": "Between sections in px."
+        },
+        "gutter": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 140,
+          "description": "Page edges in px."
+        },
+        "card": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Inside panels in px."
+        }
+      },
+      "additionalProperties": false
+    },
+    "radius": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 32,
+      "description": "Corners of controls in px."
+    },
+    "radiusPanel": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 48,
+      "description": "Corners of panels in px."
+    },
+    "layout": {
+      "type": "string",
+      "enum": [
+        "offset",
+        "even"
+      ],
+      "description": "Where things stand on a page: off centre, with one part much bigger than the rest, or in equal columns."
+    },
+    "radiusSmall": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 16,
+      "description": "Corners of small parts in px."
+    },
+    "surfaces": {
+      "type": "string",
+      "enum": [
+        "flat",
+        "border",
+        "shadow"
+      ],
+      "description": "How panels look."
+    },
+    "ring": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "Focus ring width in px."
+    },
+    "ringGap": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6,
+      "description": "Focus ring gap in px."
+    },
+    "ringColour": {
+      "type": "string",
+      "enum": [
+        "accent",
+        "mixed",
+        "text"
+      ],
+      "description": "Focus ring colour. mixed is halfway between the other two."
+    },
+    "divider": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Thickness of dividers in px."
+    },
+    "button": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Flat bottom edge in px. 0 is a flat button."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 32,
+          "maximum": 72,
+          "description": "px"
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 40,
+          "description": "Side space in px."
+        },
+        "text": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 20,
+          "description": "Label in px."
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 400,
+          "maximum": 700,
+          "description": "Label weight."
+        },
+        "off": {
+          "type": "string",
+          "enum": [
+            "fill",
+            "line"
+          ],
+          "description": "Buttons that can’t be used: a faint fill, or only a thin outline."
+        }
+      },
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "outline",
+            "set",
+            "soft",
+            "under"
+          ],
+          "description": "A drawn outline, set in with a thin outline, a soft fill, or a fill with a line under it."
+        },
+        "line": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "Outline thickness in px."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 36,
+          "maximum": 64,
+          "description": "px"
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 24,
+          "description": "Side space in px."
+        }
+      },
+      "additionalProperties": false
+    },
+    "nav": {
+      "type": "string",
+      "enum": [
+        "bar",
+        "top",
+        "none"
+      ],
+      "description": "App navigation: bottom bar with a sidebar on computers, text links at the top, or none."
+    },
+    "dialog": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "sheet",
+            "box"
+          ],
+          "description": "Confirmations on phones: a sheet from the bottom, or a box. Computers always get a box."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 280,
+          "maximum": 640,
+          "description": "Box width in px."
+        }
+      },
+      "additionalProperties": false
+    },
+    "toast": {
+      "type": "object",
+      "properties": {
+        "place": {
+          "type": "string",
+          "enum": [
+            "bar",
+            "top",
+            "inline"
+          ],
+          "description": "Short messages above the navigation, at the top, or in the page."
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 15,
+          "description": "How long they stay."
+        }
+      },
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "string",
+      "enum": [
+        "rows",
+        "scroll",
+        "labels"
+      ],
+      "description": "Tables on phones: two line rows, sliding sideways, or labels and values."
+    },
+    "chart": {
+      "type": "object",
+      "properties": {
+        "fill": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "description": "Fill under a line."
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 100,
+          "description": "Fill strength in percent."
+        },
+        "line": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Line width in px."
+        },
+        "colour": {
+          "type": "string",
+          "enum": [
+            "accent",
+            "text"
+          ],
+          "description": "Colour of the first series."
+        },
+        "bars": {
+          "type": "string",
+          "enum": [
+            "outline",
+            "solid"
+          ],
+          "description": "Outlined bars with the current one solid, or all solid."
+        },
+        "way": {
+          "type": "string",
+          "enum": [
+            "up",
+            "across"
+          ],
+          "description": "Bars that stand up, or run across."
+        },
+        "end": {
+          "type": "boolean",
+          "description": "A dot on the latest point of a line."
+        }
+      },
+      "additionalProperties": false
+    },
+    "loading": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "shapes",
+            "bar",
+            "ring"
+          ],
+          "description": "Grey shapes, a thin bar or a small ring."
+        },
+        "delay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Milliseconds with nothing shown first."
+        }
+      },
+      "additionalProperties": false
+    },
+    "empty": {
+      "type": "string",
+      "enum": [
+        "dotted",
+        "drawing",
+        "words",
+        "example"
+      ],
+      "description": "Empty screens: dotted outlines of what is missing, a drawing, words alone, or a faint example."
+    },
+    "icon": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "phosphor",
+            "line"
+          ],
+          "description": "Phosphor icons, in Duotone, Fill or Bold by what the icon does, or plain line icons in one thickness."
+        },
+        "size": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 32,
+          "description": "px"
+        },
+        "stroke": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Thickness of the plain line in px."
+        }
+      },
+      "additionalProperties": false
+    },
+    "art": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "outline",
+            "filled"
+          ],
+          "description": "Drawings."
+        },
+        "stroke": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 12,
+          "description": "Line width."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 240,
+          "maximum": 960,
+          "description": "Widest the main drawing of a page gets, in px. Other drawings get at most half."
+        }
+      },
+      "additionalProperties": false
+    },
+    "hand": {
+      "type": "boolean",
+      "description": "Drawings as their maker drew them with a pen, used as flat pictures. They belong to the design the site opens with. Any change makes the design your own version, where this is always off and drawings, notes and lines under links are plain."
+    },
+    "backdrop": {
+      "type": "object",
+      "description": "Optional, for home pages, game starts and empty screens. Leave it plain for long articles and busy screens.",
+      "properties": {
+        "style": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "drawings",
+            "paper",
+            "hatching"
+          ],
+          "description": "What lies faintly behind a page: nothing, small drawings, paper grain, or patches of pen lines."
+        },
+        "strength": {
+          "type": "string",
+          "enum": [
+            "faint",
+            "soft",
+            "normal",
+            "strong"
+          ],
+          "description": "How clearly it shows."
+        }
+      },
+      "additionalProperties": false
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "quick": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600,
+          "description": "Presses in ms."
+        },
+        "move": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Things that move, in ms."
+        }
+      },
+      "additionalProperties": false
+    },
+    "game": {
+      "type": "object",
+      "description": "The interface around a game.",
+      "properties": {
+        "opening": {
+          "type": "boolean",
+          "description": "The start screen is all accent colour until the first press."
+        },
+        "ease": {
+          "type": "number",
+          "minimum": 200,
+          "maximum": 5000,
+          "description": "Milliseconds from full colour to normal."
+        },
+        "title": {
+          "type": "number",
+          "minimum": 32,
+          "maximum": 120,
+          "description": "px"
+        },
+        "button": {
+          "type": "number",
+          "minimum": 44,
+          "maximum": 88,
+          "description": "Height in px."
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32,
+          "description": "px"
+        },
+        "base": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "px"
+        },
+        "board": {
+          "type": "string",
+          "enum": [
+            "lines",
+            "squares"
+          ],
+          "description": "Example board: drawn lines, or filled squares."
+        }
+      },
+      "additionalProperties": false
+    },
+    "notes": {
+      "type": "object",
+      "description": "Rules that go into the guide and the LLM instructions.",
+      "properties": {
+        "colour": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about colour, one to a line. null goes back to the standard words."
+        },
+        "type": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about type, one to a line. null goes back to the standard words."
+        },
+        "mark": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about mark, one to a line. null goes back to the standard words."
+        },
+        "layout": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about layout, one to a line. null goes back to the standard words."
+        },
+        "controls": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about controls, one to a line. null goes back to the standard words."
+        },
+        "navigation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about navigation, one to a line. null goes back to the standard words."
+        },
+        "messages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about messages, one to a line. null goes back to the standard words."
+        },
+        "data": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about data, one to a line. null goes back to the standard words."
+        },
+        "waiting": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about waiting, one to a line. null goes back to the standard words."
+        },
+        "drawing": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about drawing, one to a line. null goes back to the standard words."
+        },
+        "games": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about games, one to a line. null goes back to the standard words."
+        },
+        "avoid": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about avoid, one to a line. null goes back to the standard words."
+        },
+        "extra": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Written rules about extra, one to a line. null goes back to the standard words."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

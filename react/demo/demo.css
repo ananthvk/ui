@@ -1,0 +1,15 @@
+/* Only the page around the examples. */
+.demo { min-height: 100dvh; }
+.demo .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px var(--gutter); border-bottom: var(--line-width) solid var(--line); }
+.bar strong { margin-right: auto; font: var(--heading-weight) var(--h3) / 1 var(--display); font-stretch: var(--heading-width); color: var(--heading); }
+.accents { display: flex; } .accents button, .accents label { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-small); background: none; cursor: pointer; }
+.accents i { width: 24px; height: 24px; border-radius: 50%; } .accents [aria-pressed='true'] i { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--heading); }
+.accents input { width: 28px; height: 28px; padding: 0; border: 2px solid var(--control); border-radius: 50%; overflow: hidden; background: none; cursor: pointer; } .accents input::-webkit-color-swatch-wrapper { padding: 0; } .accents input::-webkit-color-swatch { border: 0; }
+.demo main { display: grid; gap: var(--section); max-width: 1180px; margin: 0 auto; padding: 56px var(--gutter) 120px; }
+.demo main :is(h1, h2):not(.av-table-title) { margin-bottom: 24px; }
+.two { display: grid; gap: var(--section); align-items: start; } .stack { display: grid; gap: 20px; justify-items: start; } .stack h2 { margin-bottom: 4px !important; }
+.form { display: grid; gap: 18px; max-width: 560px; padding: var(--card); border-radius: var(--radius-panel); background: var(--surface); } .form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.states { display: grid; grid-template-columns: repeat(4, auto); gap: 14px 16px; justify-items: start; } .states small { font-size: var(--small); color: var(--muted); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 719px) { .demo [data-design], .demo { --gutter: 20px !important; } .demo main { padding-top: 32px; } .states { gap: 12px 8px; } .states .av-button { padding-inline: 12px; } .bar .av-segments { order: 3; } }

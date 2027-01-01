@@ -1,0 +1,22 @@
+# @ananthvk/ui
+
+React components in four looks and any accent colour: button, field, menu, message and table. Behaviour comes from [Base UI](https://base-ui.com), the looks from [ananthvk design](https://design.ananthvk.com).
+
+```tsx
+import '@ananthvk/ui/styles.css'
+import '@ananthvk/ui/fonts/gabarito.css'
+import '@ananthvk/ui/fonts/ibm-plex-sans.css'
+import { Button, Messages, say } from '@ananthvk/ui'
+
+export const App = () => <><Button kind="main" onClick={() => say('Saved')}>Save</Button><Messages /></>
+```
+
+Change the look, the accent and everything else with one file:
+
+```
+npx ananthvk-ui theme --look quiet --accent "#4FD8D0" --out src/theme.css
+```
+
+[AGENTS.md](AGENTS.md) has everything else: each part, which one to use when, and how to change the design. It is written for AI agents and reads just as well for people.
+
+The fonts are open fonts, and each file holds its licence. The icons inside the parts are [Phosphor](https://phosphoricons.com), MIT licence.

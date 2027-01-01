@@ -1,0 +1,92 @@
+{
+ "fonts/archivo.css": [
+  "fe00637d088182d5e5c499c491a80ad1",
+  "1a3ef9ad5985d86e5a6b45ee379f7da5"
+ ],
+ "fonts/besley.css": [
+  "b82bc7d9b8c3cee1240371e95e99b03d",
+  "6cf604a8959b3e38900e156c71a7c839"
+ ],
+ "fonts/bitter.css": [
+  "03214c8e6e18b5b157fd9c466ccc0a46",
+  "09ef97bdd3495c4ef63c9e0dd3d7ddc5",
+  "2b5f947023d944f3cfbb2de82b7ad657",
+  "291dbed4f4ec8d17b6773a013a1847db",
+  "c833407fb395b84d34bbda9ccd0dca11"
+ ],
+ "fonts/commit-mono.css": [
+  "80774b97c4ebe780a345487e000177f9"
+ ],
+ "fonts/figtree.css": [
+  "29b016c45e93baf927a7538aa5a7e21d",
+  "63d536286935ee50cfdd3b60e0a618d6",
+  "9a129c7db1e2fea5cb3fe10a3a3ffb42",
+  "51ac6ed41fc5785d45f9d1e2b9c51cc6",
+  "dac376da9d0b68c78ebd03b4bfbc5eab"
+ ],
+ "fonts/fira-code.css": [
+  "edc273e94e72c8ee4279c8406f65373d"
+ ],
+ "fonts/gabarito.css": [
+  "d47c15d0736e8d89eb7967b81b2036c3"
+ ],
+ "fonts/ibm-plex-mono.css": [
+  "5cbc4288c3489acb668caf9bb59fcab8"
+ ],
+ "fonts/ibm-plex-sans.css": [
+  "b06c04894dd87019629ac1246fa2295c",
+  "f08d44f348eb9187277ff7b9e92a77df",
+  "488a96ed1a0743f904d07431b7b19a65",
+  "b0f80800281969c10eecced79d289b5b",
+  "16d06e44978ef9452de868597d208de8"
+ ],
+ "fonts/iosevka.css": [
+  "006582ada0bef57d0299d09044d7c213"
+ ],
+ "fonts/jetbrains-mono.css": [
+  "44ce4a84f20d60f24539bd0cef11f79c"
+ ],
+ "fonts/literata.css": [
+  "f8a0ac30b626e0bb48b45df775c2bf3e",
+  "30a8b82d1eb672b275e494cba0660c8f"
+ ],
+ "fonts/monaspace-neon.css": [
+  "840b39f3bc16f7b1448d9fb77a9fa56f"
+ ],
+ "fonts/newsreader.css": [
+  "d04b5b6a934494e5edf6cc6a4fcf32bb",
+  "54195c9aabdb9df6d5a8ab052290cefc"
+ ],
+ "fonts/nunito.css": [
+  "dc158d048abfcf221f59bb44a224680b",
+  "8a5fd7f38f2ab2885b3a3ffe777197af",
+  "8aec91872ab519124a3aa59d78700f2e",
+  "af0df1cba9792d5305d011b0559f0c22",
+  "96562d8e311552109aeffa768c0c7516"
+ ],
+ "fonts/pixelify-sans.css": [
+  "5960749ae693b6a0549f1feae75be25a",
+  "02e711f695a45a613f7da1ab8f21ef12"
+ ],
+ "fonts/plus-jakarta-sans.css": [
+  "50357df108c5d297ec4ece76aeddf495",
+  "b4fc14ec283d54236fd302cdb92546f9",
+  "d9e0ddb4a15a0054ad84b4ded3b4b9f3",
+  "32971ad7976930539a11c79ce91ce840",
+  "076831b98043f50f829b6c91db3be4a8",
+  "721f0aa84f5e86976172b46f8fc51b1d"
+ ],
+ "fonts/recursive-mono.css": [
+  "b2306ff318cf827b553d0e393132dbcf"
+ ],
+ "fonts/source-code-pro.css": [
+  "66a11c481af5bdcdb91a72282bdb0b9b"
+ ],
+ "fonts/source-serif-4.css": [
+  "01cf9404a36a9def7d663ddf1bcbc2ba",
+  "8c5baec40005b9b105ec0139dcce2160",
+  "6f4fc5a5bd4269f2019403c132d91c66",
+  "37c62d93a309b110e42deb1e7bafc1fd",
+  "61d861932c718646e708f15e59b83752"
+ ]
+}
