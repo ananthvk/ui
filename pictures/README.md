@@ -8,7 +8,7 @@ Every page of the example in `react/demo`, taken with `npm run demo && npm run p
 
 ## Fields
 
-![Every kind of field, buttons and menus, in Annotated](page-fields.webp)
+![Every kind of field, buttons and menus, in Drawn with pink](page-fields.webp)
 
 ## Calendar
 
@@ -32,8 +32,8 @@ Every page of the example in `react/demo`, taken with `npm run demo && npm run p
 
 ## Reading
 
-![An article with code, a quote, keys, questions and a panel, in Annotated on a dark page](page-reading.webp)
+![An article with code, a quote, keys, questions and a panel, in Drawn with teal on a dark page](page-reading.webp)
 
 ## Game
 
-![The opening of a game, in Full colour](page-game.webp)
+![The opening of a game, in Drawn with amber](page-game.webp)

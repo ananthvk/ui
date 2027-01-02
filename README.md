@@ -2,7 +2,7 @@
 
 The components of [ananthvk design](https://design.ananthvk.com), ready to use in any site.
 
-![The table in four looks: Drawn and Annotated in light, Full colour and Quiet in dark](pictures/looks.webp)
+![The same table in Drawn on a light page and in Quiet on a dark page](pictures/looks.webp)
 
 ```
 npm install @ananthvk/ui
@@ -24,13 +24,13 @@ Empty, slow, failed, offline, closed and missing are parts as well, with the wor
 
 ## More pictures
 
-[Every page of the example](pictures/README.md), in different looks and accents. The calendar:
+[Every page of the example](pictures/README.md), in Drawn or Quiet with different accents. The calendar:
 
 ![A large calendar with what happens on each day, date fields and a small calendar](pictures/page-calendar.webp)
 
-An app, fields, charts and a game, each in another look and accent:
+An app, fields, charts and a game, each in another accent:
 
-![The frame of an app in Drawn, charts in Quiet on a dark page, fields in Annotated and the start of a game in Full colour](pictures/more.webp)
+![The frame of an app and charts in Quiet on a dark page, then fields and the start of a game in Drawn](pictures/more.webp)
 
 Fields, messages and buttons:
 
@@ -38,7 +38,7 @@ Fields, messages and buttons:
 
 On a phone, each row of the table becomes a few short lines:
 
-![The same table on a phone in all four looks](pictures/phone.webp)
+![The same table on a phone, in Drawn and in Quiet, light and dark](pictures/phone.webp)
 
 Whole pages made with the design, from [its site](https://design.ananthvk.com). These are examples and not part of the package:
 

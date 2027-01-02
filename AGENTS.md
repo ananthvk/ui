@@ -12,12 +12,15 @@ npm test               # the theme, contrast with many accents, and the check be
 npm run demo && npm run test:browser   # uses every part in Chromium, with axe. CHROME_PATH picks the browser, and `-- fields phones` runs only those
 npm run demo && npm run pictures       # takes the pictures of pictures/README.md again. Look at each one
 npm run build && npm run check         # what would be in the package, and whether anything private is in it
+npm run guide          # writes what the design says about its looks into AGENTS.md again
 node ../tools/sync.mjs                 # takes the newest values from https://design.ananthvk.com/library/
 ```
 
 ## How it fits together
 
 - `design/`, `react/src/system/` and `react/fonts/` are copies. Never edit them here. Change the design, put its site live, then run `tools/sync.mjs`.
+- The looks are one list, `react/src/system/looks.ts`. The types, the command, the guide, the example and the tests read it, so a new look needs no change here besides `npm run guide`. One marked `hidden` works like any other, because sites use it, and is never named in a document, a picture or the example. A test checks that.
+- This repository can be ahead of the design site. `sync.mjs` takes nothing from a site with an older version than `design/version.json`.
 - `react/src/theme.ts` turns options into a design and a design into CSS variables. `ThemeArea.tsx` does it in the browser, `cli.ts` in a file.
 - `react/src/styles/parts.css` is the look of every part. It uses only variables, so a part works in every look and accent without a rule of its own. When the looks differ in more than a value, add a variable to `choices()` in `theme.ts`. When they differ in what a part is made of, read it with `useDesign()`, take a prop as well, and name that prop in `propsFor()`.
 - Behaviour comes from Base UI. Don't write keyboard or focus code that it already has.
