@@ -182,6 +182,16 @@ How to write the words:
 
 Before you finish, make each one happen: turn the network off in the browser, let a request fail, slow it down, and start with an empty account.
 
+## What else a finished site has
+
+These parts cover how a site looks and works for people. Before you call it done, it also has:
+
+- **Words without scripts.** A public page is rendered to HTML by the build or the server, before it reaches the browser. Search engines and most AI agents that visit don't run scripts, and see an empty page otherwise. An app behind a login doesn't need this.
+- **A title and description for each page**, one `h1`, a sitemap, `robots.txt`, and a real 404 for an address that doesn't exist.
+- **For AI agents that visit**, only where it fits. A blog, docs, a tool or a small public site gets a short `llms.txt` that lists its pages, and articles and docs get a Markdown copy of each page. An app or a game needs neither.
+- **For the next agent that works on it**, an `AGENTS.md` in the repository, under 60 lines: the commands, the look and accent, that parts come from this package, and what can't be seen in the code.
+- **For the owner**, a README in plain words: how to see the site, change a price or a text, and publish it.
+
 ## Parts
 
 **Button, ButtonLink.** `kind`, `icon`, `iconOnly` (the children stay as its name), `busy`, `busyLabel`, and everything a button takes. A router's link goes in `<ButtonLink render={<Link to="/start" />}>`.
