@@ -34,7 +34,7 @@ const check = async (p, name) => {
 const done = async (p, name) => { ok(`${name}: nothing in the console`, !p.wrong.length, p.wrong.join(' | ')); await p.context().close() }
 const turn = async (p, name) => { await p.locator('.pages button').nth(pages.indexOf(name)).click(); await p.waitForTimeout(300) }
 const focused = (p) => p.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent)
-const rows = (p) => p.locator('.av-table tbody tr').count()
+const rows = (p) => p.locator('.av-table:not(.pictured) tbody tr').count()
 
 for (const look of ['drawn', 'fullColour', 'annotated', 'quiet']) for (const mode of ['light', 'dark']) part('looks', async () => {
   const p = await open({ look, mode })
@@ -51,15 +51,15 @@ for (const mode of ['light', 'dark']) part('looks', async () => { const p = awai
 
 part('table', async () => { // The table on a computer
   const p = await open()
-  const first = () => p.locator('.av-table tbody th').first().innerText()
+  const first = () => p.locator('.av-table:not(.pictured) tbody th').first().innerText()
   const service = p.getByRole('button', { name: 'Service', exact: true })
   const backup = p.getByRole('button', { name: 'Last backup' })
   const picked = p.getByRole('region', { name: 'Picked rows' })
   await service.click(); ok('sorting by name starts at A', (await first()).startsWith('DNS') && (await p.locator('[aria-sort=ascending]').count()) === 1, await first())
   await service.click(); ok('a second press turns it round', (await first()).startsWith('Web proxy'), await first())
-  await backup.click(); await backup.click(); ok('a missing value goes last', (await p.locator('.av-table tbody th').last().innerText()).startsWith('Monitoring'))
+  await backup.click(); await backup.click(); ok('a missing value goes last', (await p.locator('.av-table:not(.pictured) tbody th').last().innerText()).startsWith('Monitoring'))
   await p.getByRole('searchbox').fill('home run'); ok('search looks in every column', (await rows(p)) === 5, String(await rows(p)))
-  ok('search says how many there are', (await p.locator('.av-table > [role=status]').innerText()) === '5 of 7')
+  ok('search says how many there are', (await p.locator('.av-table:not(.pictured) > [role=status]').innerText()) === '5 of 7')
   await p.getByRole('searchbox').fill('zzz'); await p.getByRole('button', { name: 'Show all 7' }).click(); ok('an empty search leads back', (await rows(p)) === 7)
   await p.getByRole('button', { name: /Needs attention/ }).click(); ok('a filter narrows the rows', (await rows(p)) === 2)
   await p.getByRole('button', { name: /^All/ }).click()
@@ -269,8 +269,51 @@ part('settings', async () => { // Settings change every part at once
   ok('a second accent goes to its job', await p.locator('.av-page').first().evaluate((e) => { const v = (n) => getComputedStyle(e).getPropertyValue(n).trim(); return !!v('--accent-2') && v('--chart') === v('--accent-2') && v('--accent-fill') !== v('--accent-2') }))
   await p.getByRole('radio', { name: 'Sideways' }).click(); await check(p, 'with the settings open')
   await p.getByRole('button', { name: 'Done' }).click()
-  ok('a setting reaches the parts', (await p.locator('.av-table').getAttribute('data-narrow')) === 'scroll' && (await p.getByRole('button', { name: 'Add service' }).evaluate((e) => getComputedStyle(e).borderTopLeftRadius)) === '0px')
+  ok('a setting reaches the parts', (await p.locator('.av-table:not(.pictured)').getAttribute('data-narrow')) === 'scroll' && (await p.getByRole('button', { name: 'Add service' }).evaluate((e) => getComputedStyle(e).borderTopLeftRadius)) === '0px')
   await done(p, 'settings')
+})
+part('real', async () => { // What real pages ran into
+  const top = async (q, name) => (await q.locator(name).first().boundingBox()).y
+  const p = await open({ on: 'around', width: 390, touch: true })
+  ok('the page edge is 20px on a phone', (await p.locator('main').evaluate((e) => getComputedStyle(e).paddingLeft)) === '20px')
+  const head = p.locator('.av-site-top'), one = async () => (await head.boundingBox()).height < 60
+  ok('a name, three links and a button fit in one row', await one(), JSON.stringify(await head.boundingBox()))
+  await head.locator('.av-name span').evaluate((e) => { e.textContent = 'Notes by John Smith' })
+  const [name, links, end, whole] = await Promise.all(['.av-name', 'nav', '.av-site-end > button svg', 'nav a'].map((n) => head.locator(n).first().boundingBox())), all = await head.boundingBox()
+  ok('with a long name the links start the next line, and the button ends it', links.y >= name.y + name.height && Math.abs(whole.x - all.x) < 1 && Math.abs(end.x + end.width - all.x - all.width) < 2 && end.y > links.y, JSON.stringify([name, links, end]))
+  const dark = () => p.locator('.demo').evaluate((e) => getComputedStyle(e).colorScheme)
+  await head.getByRole('button', { name: 'Switch to dark' }).click(); await head.getByRole('button', { name: 'Switch to light' }).waitFor(); ok('the switch makes it dark, and every switch on the page knows', (await dark()) === 'dark' && (await p.getByRole('button', { name: 'Switch to light' }).count()) === 2)
+  await turn(p, 'messages'); const area = p.locator('.phone')
+  const inner = () => area.evaluate((e) => getComputedStyle(e).colorScheme), flip = area.getByRole('button', { name: /^Switch to/ }), shown = await inner()
+  await flip.click(); await p.waitForTimeout(50); ok('inside a Theme it changes only that one, and says what comes next', (await inner()) !== shown && (await flip.innerText()) === `Switch to ${shown}` && (await dark()) === 'dark', `${shown} ${await inner()} ${await flip.innerText()}`)
+  const icon = await flip.evaluate((e) => { const a = e.getBoundingClientRect(), b = e.querySelector('svg').getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - b.left - b.width / 2) })
+  ok('a quiet button has its icon in the middle', icon < 1, String(icon))
+  await p.getByRole('button', { name: 'Add service' }).click(); const box = p.locator('.av-dialog'); await box.waitFor(); await p.locator('main button', { hasText: /^Error$/ }).evaluate((e) => e.click())
+  const note = p.locator('.demo > .av-layer .av-toast'); await note.waitFor(); await p.waitForTimeout(200)
+  const a = await note.boundingBox(), b = await box.boundingBox()
+  ok('a message leaves a dialog on a phone alone', a.y >= 0 && a.y + a.height <= b.y, JSON.stringify([a, b]))
+  await p.keyboard.press('Escape'); await box.waitFor({ state: 'detached' }); ok('and is at the bottom again after it', (await note.boundingBox()).y > 500)
+  await turn(p, 'fields'); const time = p.getByRole('slider', { name: 'Start at' })
+  await time.focus(); await p.keyboard.press('ArrowRight'); ok('a slider can say its value as a time', (await time.getAttribute('aria-valuetext')) === '14:45' && await p.getByText('14:45', { exact: true }).isVisible(), await time.getAttribute('aria-valuetext'))
+  await turn(p, 'data'); const row = p.locator('.pictured tbody tr').first()
+  const [pic, title, under] = await Promise.all(['.av-picture', '[data-place=title]', '[data-place=under]'].map((n) => row.locator(n).boundingBox()))
+  ok('a picture stands beside both lines of a row', pic.x + pic.width <= title.x && Math.abs(title.x - under.x) < 1 && under.y >= title.y + title.height - 1 && pic.y < title.y + title.height && pic.y + pic.height > under.y, JSON.stringify([pic, title, under]))
+  await done(p, 'real pages')
+  for (const width of [390, 1440]) {
+    const q = await open({ on: 'game', width }); await q.getByRole('button', { name: 'Play', exact: true }).click(); await q.waitForTimeout(100)
+    const was = await top(q, '.av-game-board')
+    await q.locator('.av-game-says').evaluate((e) => { e.textContent = 'Nobody won, so play another one' })
+    ok(`the board stays where it is when the words change, ${width}px`, Math.abs((await top(q, '.av-game-board')) - was) < 1, `${was} ${await top(q, '.av-game-board')}`)
+    if (width > 720) { await q.locator('.av-game').evaluate((e) => { e.removeAttribute('data-inside'); e.parentElement.style.cssText = 'position:fixed;inset:0;height:auto;z-index:99' }); const board = await q.locator('.av-game-board').boundingBox(); ok('on its own page the board takes more than 500px', board.width > 500 && board.height <= 860, JSON.stringify(board)) }
+    await done(q, `board ${width}`)
+  }
+  // Colours ease at the opening only. This one has to move.
+  const c = await browser.newContext({ viewport: { width: 1280, height: 860 } }), m = await c.newPage(); m.setDefaultTimeout(5000)
+  await m.goto(`${page}?page=game`); const game = m.locator('.av-game'); await game.waitFor()
+  const moves = () => game.evaluate((e) => e.getAnimations().length)
+  await m.getByRole('button', { name: 'Play', exact: true }).click(); await m.waitForTimeout(100); ok('the opening eases', (await moves()) > 0)
+  await m.waitForTimeout(1900); await m.getByRole('button', { name: 'Switch to dark' }).click(); await m.waitForTimeout(50); ok('a switch to dark does not', (await moves()) === 0, String(await moves()))
+  await c.close()
 })
 for (const width of [320, 390]) part('phones', async () => {
   const p = await open({ width, touch: true })
@@ -289,7 +332,7 @@ for (const width of [320, 390]) part('phones', async () => {
   }
   await turn(p, 'data')
   await p.getByRole('button', { name: 'More about Git server' }).click()
-  ok('a row opens to the rest', (await p.locator('.av-table tbody tr').first().getByText('2 hours ago').isVisible()) && (await p.getByRole('button', { name: 'Actions for Git server' }).isVisible()))
+  ok('a row opens to the rest', (await p.locator('.av-table:not(.pictured) tbody tr').first().getByText('2 hours ago').isVisible()) && (await p.getByRole('button', { name: 'Actions for Git server' }).isVisible()))
   ok('it is still a table for a screen reader', (await p.getByRole('row').count()) > 7 && (await p.getByRole('rowheader').count()) > 6)
   await done(p, `${width}px`)
 })

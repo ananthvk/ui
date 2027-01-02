@@ -78,6 +78,10 @@ describe('the stylesheet', () => {
     expect(themeCSS(d)).not.toContain('cqw')
     expect(themeCSS(d, '.a', true)).toMatch(/--h1: [^;]*cqw/)
   })
+  it('has a smaller page edge on a phone, by the window or by the area', () => {
+    for (const look of looks) for (const spacing of ['compact', 'balanced', 'roomy'] as const) expect(themeCSS(createDesign({ look, spacing }))).toMatch(/@media \(max-width: 719px\) \{\s*:root \{ --gutter: 20px; \}/)
+    expect(themeCSS(createDesign(), '.a', true)).toMatch(/@container av-inside \(max-width: 719px\) \{\s*\.a > \* \{ --gutter: 20px; \}/)
+  })
   it('keeps text in rem', () => expect(themeCSS(createDesign())).toMatch(/--body: 1\.125rem;[\s\S]*--button-size: 1rem;/))
 })
 

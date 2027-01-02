@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { themeScript } from '../src/ThemeSwitch.js'
 import { lookIds, looks, offered } from '../src/system/looks.js'
 
 // What the guide says about the looks comes from the design, so a new one is in it by itself: `npm run guide`.
@@ -21,6 +22,7 @@ describe('the guide', () => {
     if (updating) writeFileSync('AGENTS.md', next)
     else expect(now).toBe(next)
   })
+  it('has the script that brings back the chosen theme, as it is in the package', () => expect(readFileSync('AGENTS.md', 'utf8')).toContain(`<script>${themeScript}</script>`))
   it('offers only the looks the design offers', () => {
     const hidden = lookIds.map((id) => looks[id]).filter((l) => l.hidden)
     const names = new RegExp(hidden.flatMap((l) => [l.key, l.name]).map((n) => `\\b${n}\\b`).join('|'), 'i')

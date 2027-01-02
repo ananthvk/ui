@@ -48,24 +48,27 @@ export interface SliderFieldProps extends Range {
   onDone?: (value: number) => void
   /** Right after the number, such as "px" or " MB/s". */
   unit?: string
+  /** Writes the value in its own way, such as 870 as "14:30". It takes the place of unit, and isn't for exact, where people type a plain number. */
+  format?: (value: number) => string
   /** Lets people type the number too. */
   exact?: boolean
   hint?: ReactNode
   className?: string
 }
 /** An amount where about right is enough, and its effect shows at once. */
-export function SliderField({ label, value, defaultValue, onValueChange, onDone, min = 0, max = 100, step = 1, unit = '', exact, disabled, name, hint, className }: SliderFieldProps) {
+export function SliderField({ label, value, defaultValue, onValueChange, onDone, min = 0, max = 100, step = 1, unit = '', format, exact, disabled, name, hint, className }: SliderFieldProps) {
   const [own, setOwn] = useState(defaultValue ?? min)
   const now = value ?? own
   const [over, setOver] = useState('')
   const most = `${max} is the most it can be.`
+  const says = format ?? ((v: number) => `${v}${unit}`)
   const put = (v: number) => { setOwn(v); onValueChange?.(v) }
   return (
     <div className={`${field(className)} av-slider`}>
       <Slider.Root value={now} onValueChange={put} onValueCommitted={(v) => onDone?.(v)} min={min} max={max} step={step} largeStep={Math.max(step, (max - min) / 10)} disabled={disabled} name={name} thumbAlignment="edge">
         <Slider.Label className="av-label">{label}</Slider.Label>
-        {!exact && <output className="av-slider-now">{now}{unit}</output>}
-        <Slider.Control className="av-slider-control"><Slider.Track className="av-slider-track"><Slider.Indicator className="av-slider-part" /><Slider.Thumb className="av-slider-thumb" getAriaValueText={(_, v) => `${v}${unit}`} /></Slider.Track></Slider.Control>
+        {!exact && <output className="av-slider-now">{says(now)}</output>}
+        <Slider.Control className="av-slider-control"><Slider.Track className="av-slider-track"><Slider.Indicator className="av-slider-part" /><Slider.Thumb className="av-slider-thumb" getAriaValueText={(_, v) => says(v)} /></Slider.Track></Slider.Control>
       </Slider.Root>
       {exact && (
         <BaseNumber.Root className="av-exact" value={now} onValueChange={(v) => { if (v === null) return; if (v > max || (v > min && v < max)) setOver(v > max ? most : ''); put(Math.min(max, Math.max(min, v))) }} onValueCommitted={(v) => { if (v !== null) onDone?.(v) }} min={min} max={max} step={step} disabled={disabled} format={{ useGrouping: false, maximumFractionDigits: 6 }}>

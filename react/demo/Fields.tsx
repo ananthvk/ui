@@ -60,6 +60,7 @@ function More() {
     </div>
     <SliderField label="Speed limit" value={limit} onValueChange={setLimit} min={10} max={100} step={5} unit=" MB/s" />
     <SliderField label="Corner" defaultValue={13} max={40} unit="px" exact />
+    <SliderField label="Start at" defaultValue={870} max={1425} step={15} format={(v) => `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`} />
     <Segments label="Period" defaultValue="week" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }]} />
     <Segments label="Sizes" wrap defaultValue="calm" options={[{ value: 'calm', label: 'Calm' }, { value: 'clear', label: 'Clear' }, { value: 'strong', label: 'Strong' }, { value: 'loud', label: 'Loud' }]} />
     <FileField label="Key file" accept=".pem,.pub,.txt" />

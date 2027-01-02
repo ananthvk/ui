@@ -54,6 +54,12 @@ import { Messages } from '@ananthvk/ui'    // put <Messages /> once on the page
 
 Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--start` decides.
 
+With a `<ThemeSwitch>` on the site, put this in the `<head>`, before any other script. It brings back what someone chose before the page is drawn. It is also exported as `themeScript`.
+
+```html
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+```
+
 **2. The `Theme` component**, when visitors can change the look, or one page shows several. The stylesheet and fonts are still needed.
 
 ```tsx
@@ -124,6 +130,7 @@ Use one for a whole site, chosen by what the site is for. Without a choice it is
 | Explain a button in a few words | `<Tip words>` | The only place something important is said |
 | Move around an app | `<AppFrame>`, three to five links | A menu button on phones |
 | Move around a website | `<SiteHeader>`, two to four links | |
+| Switch between light and dark | `<ThemeSwitch />`, in the `end` of the header | Your own button |
 | Find a page or do anything from anywhere | `<Search>`, from about ten pages or actions | |
 | Parts of one thing | `<Tabs>` | Tabs for pages. Those are links |
 | Show how far someone is | `<Steps>` | Steps for things without an order |
@@ -211,12 +218,13 @@ Before you finish, make each one happen: turn the network off in the browser, le
 
 - `value` is what is sorted and searched, `cell` is what is shown. Numbers line up at the right by themselves.
 - `phone` is `title`, `under`, `right`, `rightUnder` or `more`. Without it the first two columns and the first two numbers are shown, and the rest opens.
+- `picture={(s) => <img src={s.photo} alt="" width={44} height={44} />}` puts a small picture before each row. On a phone it stands beside both lines, which a picture inside `cell` can't.
 - Turn on only what the data needs: search from about 10 rows, `pageSize` from about 50, totals only where a sum means something.
 - For rows from a server, set `ready` and use `sort`, `onSortChange`, `query` and `onQueryChange`. Keep them in the address.
 
 **RadioField, Segments, SearchSelect.** `options` with `value` and `label`, and `value`, `defaultValue` and `onValueChange`. RadioField is a plain list. `kind="boxes"` frames answers that need a line of help (`hint`), and `kind="tiles"` puts one important choice side by side with large icons. Segments has `wrap` for longer words or more than five, and `count`.
 
-**NumberField, SliderField, FileField, ColourField.** `min`, `max`, `step`, and `after="copies"` or `unit=" MB/s"`. SliderField runs `onDone` once it is let go, for saving. FileField is a real file input, so it is sent with its form, and `onFiles` gives the files. ColourField takes and gives `#rrggbb`, and `noWheel` leaves out its wheel.
+**NumberField, SliderField, FileField, ColourField.** `min`, `max`, `step`, and `after="copies"` or `unit=" MB/s"`. SliderField takes `format` for a value that isn't said as a number, such as a time. SliderField runs `onDone` once it is let go, for saving. FileField is a real file input, so it is sent with its form, and `onFiles` gives the files. ColourField takes and gives `#rrggbb`, and `noWheel` leaves out its wheel.
 
 FileField also takes `maxSize` in MB. It names the file that is too large or of the wrong kind.
 
@@ -235,7 +243,9 @@ FileField also takes `maxSize` in MB. It names the file that is too large or of 
 </Dialog>
 ```
 
-**AppFrame, SiteHeader, SkipLink.** `name`, `links`, `current` (the href that is open) and `link={(href) => <Link to={href} />}` for a router, which `Crumbs` and `Pages` take as well. AppFrame is a bar at the bottom on phones and a sidebar on computers. Give each link `icon` in duotone and `iconOn` filled. SiteHeader needs a `<SkipLink />` before it and `id="content"` on `main`.
+**AppFrame, SiteHeader, SkipLink.** `name`, `links`, `current` (the href that is open) and `link={(href) => <Link to={href} />}` for a router, which `Crumbs` and `Pages` take as well. AppFrame is a bar at the bottom on phones and a sidebar on computers. Give each link `icon` in duotone and `iconOn` filled. SiteHeader needs a `<SkipLink />` before it and `id="content"` on `main`. On a phone, a short name, three short links and one icon button fit in one row. With more, the links go on the next line. `links={[]}` leaves the menu out.
+
+**ThemeSwitch.** Needs nothing with a theme file, and in a `Theme` it changes that one. It remembers the choice, unless `save={false}`. `onModeChange` leaves both to the site. `kind` is as on a Button, `quiet` when left out.
 
 **Search.** `items` is a list, or a function that fetches one: `{ title, hint, words, href }` for a page and `{ title, hint: 'Action', run }` for an action. `first` shows an item before anything is typed. With a router, give `run` too. It opens with Ctrl K and its button. What deletes still asks.
 
@@ -261,11 +271,11 @@ if (!projects.length) return <Empty title="No projects yet" text="A project keep
 
 Charts take `null` for a missing number and leave a gap there, and `empty` says what to expect while there are none. A Table that has rows keeps them when an update fails.
 
-**GameScreen.** The screen around a game: `title`, `text` on how to win, the large buttons (`<Button big>`) as children, and the real `board`. Set `playing` and `says` once a round runs. It opens filled with the accent and eases to the normal colours at the first press, once for each visit.
+**GameScreen.** The screen around a game: `title`, `text` on how to win, the large buttons (`<Button big>`) as children, and the real `board`. Set `playing` and `says` once a round runs, and `best` once there is a best score. Keep `says` to two lines, so that the board never moves on a phone. It opens filled with the accent and eases to the normal colours at the first press, once for each visit.
 
 ## Building something that isn't here
 
-Use the variables, never raw colours or sizes: `--bg`, `--surface`, `--heading`, `--ink`, `--muted`, `--line`, `--accent-fill` with `--on-fill`, `--link`, `--success`, `--warning`, `--error`, `--radius`, `--radius-panel`, `--radius-small`, `--gap`, `--row`, `--card`, `--section`, `--gutter`, `--h1` to `--h6`, `--body`, `--small`, `--button-height`, `--field-height`, `--line-width`, `--time-quick`, `--time-move`. The rest are in `dist/styles.css`.
+Use the variables, never raw colours or sizes: `--bg`, `--surface`, `--heading`, `--ink`, `--muted`, `--line`, `--accent-fill` with `--on-fill`, `--link`, `--success`, `--warning`, `--error`, `--radius`, `--radius-panel`, `--radius-small`, `--gap`, `--row`, `--card`, `--section`, `--gutter` (the page edge, which is smaller on a phone by itself), `--h1` to `--h6`, `--body`, `--small`, `--button-height`, `--field-height`, `--line-width`, `--time-quick`, `--time-move`. The rest are in `dist/styles.css`.
 
 - No cards around everything, no gradients, glows or emoji icons, and no small capital labels or badges above headings. No row of big statistics, no coloured stripe along one edge of a box, and no single word of a heading in another font or colour.
 - Number things only when their order matters.

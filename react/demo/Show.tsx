@@ -1,6 +1,6 @@
 import { ArrowsClockwise, Database, Gear, Plus, Trash } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import { Article, ask, BarChart, Button, Checkbox, Code, createMessages, Dialog, Empty, Folds, Keys, LineChart, Loading, Menu, MenuItem, MenuLine, Meter, Meters, Note, Panel, Progress, Quote, say, SelectField, Status, Table, Tag, TextField, Theme, Tip, useDesign } from '@ananthvk/ui'
+import { Article, ask, BarChart, Button, Checkbox, Code, createMessages, Dialog, Empty, Folds, Keys, LineChart, Loading, Menu, MenuItem, MenuLine, Meter, Meters, Note, Panel, Progress, Quote, say, SelectField, Status, Table, Tag, TextField, Theme, ThemeSwitch, Tip, useDesign } from '@ananthvk/ui'
 import { code, hours, latency, memory, requests, sent, weeks } from './data'
 
 const phone = createMessages()
@@ -13,6 +13,11 @@ const first: Service[] = [
   { id: 'notes', name: 'Notes', address: 'notes.home', state: 'ok', says: 'Running', used: 64, of: 256, cpu: 0.4, backup: 'Yesterday', hours: 26 },
   { id: 'monitor', name: 'Monitoring', address: 'status.home', state: 'ok', says: 'Running', used: 36, of: 256, cpu: 0.3, backup: null, hours: NaN },
   { id: 'music', name: 'Music', address: 'music.home', state: 'ok', says: 'Running', used: 212, of: 512, cpu: 2.1, backup: '3 days ago', hours: 72 },
+]
+const albums = [
+  { name: 'Three days in the hills', dates: '12 to 14 November', photos: 214, shape: 'M6 34 17 16l7 10 5-7 9 15z' },
+  { name: 'At the lake', dates: '3 October', photos: 86, shape: 'M6 18q5-5 10 0t10 0 10 0M6 28q5-5 10 0t10 0 10 0' },
+  { name: 'The new garden', dates: 'Since March', photos: 41, shape: 'M22 36V18M22 24q-10 0-11-11 11 0 11 11zM22 20q0-9 10-10 0 10-10 10z' },
 ]
 
 export function Data() {
@@ -28,6 +33,7 @@ export function Data() {
       <section><h2>Comparing</h2><LineChart title="Response time" unit="Milliseconds" labels={weeks} series={latency} from={30} to={70} /></section>
       <section><h2>Long names</h2><BarChart way="across" title="Storage" unit="GB" rows={[{ name: 'Photos', value: 184, now: true }, { name: 'Music', value: 96 }, { name: 'Backups', value: 71 }, { name: 'Repositories', value: 12 }]} /></section>
     </div>
+    <section><h2>With pictures</h2><Table className="pictured" hideTitle title="Albums" rows={albums} rowKey={(a) => a.name} picture={(a) => <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="6" fill="var(--accent-fill)" /><path d={a.shape} fill="none" stroke="var(--on-fill)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>} columns={[{ key: 'name', label: 'Album' }, { key: 'dates', label: 'When' }, { key: 'photos', label: 'Photos' }]} /></section>
     <section><h2>How full</h2><Meters label="Memory" unit="MB" rows={memory} /></section>
   </>
 }
@@ -123,6 +129,7 @@ export function Says() {
         <div className="stack">
           <b>Photos</b><p>1,204 pictures, 8.1 GB</p>
           <Button onClick={() => phone.say('Album shared')}>Share album</Button>
+          <ThemeSwitch save={false} />
           <Button kind="danger" onClick={async () => { if (await phone.ask({ title: 'Delete this album?', text: 'The pictures in it stay.', action: 'Delete', safe: 'Keep' })) phone.say('Album deleted') }}>Delete album</Button>
         </div>
         <phone.Messages place="over" label="Messages in the example screen" />

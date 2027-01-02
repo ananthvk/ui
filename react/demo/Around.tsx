@@ -1,10 +1,10 @@
 import { ClockCounterClockwise, Gear, HardDrives, House } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { AppFrame, Button, Code, Crumbs, Meters, Pages, say, Search, SiteHeader, Steps, Tabs, type SearchItem } from '@ananthvk/ui'
+import { AppFrame, Button, Code, Crumbs, Meters, Pages, say, Search, SiteHeader, Steps, Tabs, ThemeSwitch, type SearchItem } from '@ananthvk/ui'
 import { Pick } from './Pick'
 import { memory } from './data'
 
-export function Around({ find }: { find: SearchItem[] }) {
+export function Around({ find, setMode }: { find: SearchItem[]; setMode: (mode: 'light' | 'dark') => void }) {
   const [page, setPage] = useState(4)
   const [step, setStep] = useState(1)
   return <>
@@ -13,7 +13,7 @@ export function Around({ find }: { find: SearchItem[] }) {
       <p className="about">The frame of an app. On a phone its sidebar becomes a bar at the bottom.</p>
       <AppExample />
     </section>
-    <section><h2>Top of a website</h2><SiteHeader name="John Smith" label="Example site" home="#home" links={[{ href: '#projects', label: 'Projects' }, { href: '#writing', label: 'Writing' }, { href: '#about', label: 'About' }]} current="#writing" /></section>
+    <section><h2>Top of a website</h2><SiteHeader name="John Smith" label="Example site" home="#home" links={[{ href: '#projects', label: 'Projects' }, { href: '#writing', label: 'Writing' }, { href: '#about', label: 'About' }]} current="#writing" end={<ThemeSwitch onModeChange={setMode} />} /></section>
     <section className="stack">
       <h2>Search</h2>
       <p className="about">Finds pages and does things. It opens with Ctrl K too. This one searches the preview itself.</p>
