@@ -1,4 +1,5 @@
 export { Theme, useDesign, type ThemeProps } from './ThemeArea.js'
+export { ThemeSwitch, themeScript, type ThemeSwitchProps } from './ThemeSwitch.js'
 export type { Design, DesignOptions, Look, LookChoice } from './theme.js'
 export { Button, ButtonLink, type ButtonLinkProps, type ButtonProps } from './Button.js'
 export { Checkbox, SelectField, Switch, TextField, type CheckProps, type FieldWords, type Option, type SelectFieldProps, type TextFieldProps } from './Field.js'

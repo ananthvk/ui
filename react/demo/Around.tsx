@@ -1,13 +1,13 @@
 import { ClockCounterClockwise, Gear, HardDrives, House } from '@phosphor-icons/react'
 import { useState } from 'react'
-import { AppFrame, Button, Code, Crumbs, Meters, Pages, say, Search, Segments, showShortcuts, SiteHeader, Steps, Tabs, type SearchItem } from '@ananthvk/ui'
+import { AppFrame, Button, Code, Crumbs, Meters, Pages, say, Search, Segments, showShortcuts, SiteHeader, Steps, Tabs, ThemeSwitch, type SearchItem } from '@ananthvk/ui'
 import type { Kind } from './Demo'
 import { Pick } from './Pick'
 import { memory } from './data'
 
 const lists = { side: 'Recommended. It stands beside the page, and the page keeps working, so each key can be tried while reading.', box: 'In the middle, over the page. The list most sites have.', strip: 'Along the bottom. The page stays at its full width.' }
 
-export function Around({ find, list, setList }: { find: SearchItem[]; list: Kind; setList: (k: Kind) => void }) {
+export function Around({ find, setMode, list, setList }: { find: SearchItem[]; setMode: (mode: 'light' | 'dark') => void; list: Kind; setList: (k: Kind) => void }) {
   const [page, setPage] = useState(4)
   const [step, setStep] = useState(1)
   return <>
@@ -16,7 +16,7 @@ export function Around({ find, list, setList }: { find: SearchItem[]; list: Kind
       <p className="about">The frame of an app. On a phone its sidebar becomes a bar at the bottom.</p>
       <AppExample />
     </section>
-    <section><h2>Top of a website</h2><SiteHeader name="John Smith" label="Example site" home="#home" links={[{ href: '#projects', label: 'Projects' }, { href: '#writing', label: 'Writing' }, { href: '#about', label: 'About' }]} current="#writing" /></section>
+    <section><h2>Top of a website</h2><SiteHeader name="John Smith" label="Example site" home="#home" links={[{ href: '#projects', label: 'Projects' }, { href: '#writing', label: 'Writing' }, { href: '#about', label: 'About' }]} current="#writing" end={<ThemeSwitch onModeChange={setMode} />} /></section>
     <section className="stack">
       <h2>Search</h2>
       <p className="about">Finds pages and does things. It opens with Ctrl K too. This one searches the preview itself.</p>

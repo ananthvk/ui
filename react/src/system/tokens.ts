@@ -20,6 +20,9 @@ const fluid = (d: Design, size: number) => {
 /** How much of the heading colour goes into the page colour for the faint drawings behind it. */
 const backdropMix = { faint: 0.028, soft: 0.045, normal: 0.07, strong: 0.11 }
 
+/** The page edge on a phone. The one for a computer would take a third of the width. */
+export const phoneGutter = (d: Design): string => `${Math.min(20, Math.max(16, d.space.gutter))}px`
+
 /** Every value of the system in one theme, as CSS variables. */
 export function tokens(d: Design, t: Theme): Tokens {
   const c = d.colour[t]

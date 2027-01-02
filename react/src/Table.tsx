@@ -57,6 +57,8 @@ export interface TableProps<R> {
 
   /** Shows boxes to pick rows, and these actions once something is picked. */
   picked?: (rows: R[], clear: () => void) => ReactNode
+  /** A small picture of a row, before its first column. On a phone it stands beside both lines. Hide it from screen readers when the row already says what it shows. */
+  picture?: (row: R) => ReactNode
   /** The actions of one row, usually a <Menu dots label={`Actions for ${row.name}`}>. */
   actions?: (row: R) => ReactNode
   /** More about a row, shown below it after a press. */
@@ -98,7 +100,7 @@ function Pick({ name, on, some, onChange }: { name: string; on: boolean; some?: 
  * In a narrow place, each row turns into two lines and the rest opens with a press. It is one table the whole time, so nothing is lost for a screen reader.
  */
 export function Table<R>(p: TableProps<R>) {
-  const { columns, rows, rowKey, dense, details, actions, picked, attention } = p
+  const { columns, rows, rowKey, dense, details, actions, picked, attention, picture } = p
   const id = useId()
   const design = useDesign()
   const narrow = p.narrow ?? design?.table ?? 'rows'
@@ -147,7 +149,7 @@ export function Table<R>(p: TableProps<R>) {
   // With nothing to open there is no arrow, and the actions stand in its place on a phone.
   const more = columns.some((c) => places.get(c.key) === 'more')
   const opens = (more && narrow === 'rows') || !!details
-  const width = columns.length + (picked ? 1 : 0) + (details ? 1 : 0) + (actions ? 1 : 0)
+  const width = columns.length + (picked ? 1 : 0) + (picture ? 1 : 0) + (details ? 1 : 0) + (actions ? 1 : 0)
   const press = (c: Column<R>) => {
     const first = isNumber.get(c.key) ?? false // Most people look for the largest number first, and for A before Z.
     if (sort?.key !== c.key) setSort({ key: c.key, down: first })
@@ -161,7 +163,7 @@ export function Table<R>(p: TableProps<R>) {
   const totals = columns.some((c) => c.total !== undefined) && !nothing && !ghosts && !lost
 
   return (
-    <section className={`av-table${p.className ? ` ${p.className}` : ''}`} data-narrow={narrow} data-dense={dense || undefined} data-more={more || undefined} data-opens={opens || undefined} data-picks={picked ? '' : undefined} aria-labelledby={`${id}t`} aria-busy={p.loading || undefined}>
+    <section className={`av-table${p.className ? ` ${p.className}` : ''}`} data-narrow={narrow} data-dense={dense || undefined} data-more={more || undefined} data-opens={opens || undefined} data-picks={picked ? '' : undefined} data-pictures={picture ? '' : undefined} aria-labelledby={`${id}t`} aria-busy={p.loading || undefined}>
       <div className={p.hideTitle && !p.extra ? 'av-hidden' : 'av-table-top'}>
         <Title id={`${id}t`} className={p.hideTitle ? 'av-hidden' : 'av-table-title'}>{p.title}</Title>
         {p.extra}
@@ -184,6 +186,7 @@ export function Table<R>(p: TableProps<R>) {
           <thead role="rowgroup">
             <tr role="row">
               {picked && <th role="columnheader" scope="col" className="av-pick-cell"><Pick name="Pick all rows shown" on={allOn} some={someOn} onChange={() => setOn((was) => { const next = new Set(was); for (const r of shown) if (allOn) next.delete(rowKey(r)); else next.add(rowKey(r)); return next })} /></th>}
+              {picture && <th role="columnheader" scope="col" className="av-picture"><span className="av-hidden">Picture</span></th>}
               {columns.map((c) => {
                 const now = sort?.key === c.key
                 return (
@@ -197,7 +200,7 @@ export function Table<R>(p: TableProps<R>) {
             </tr>
           </thead>
           <tbody role="rowgroup">
-            {ghosts && Array.from({ length: Math.min(p.pageSize ?? 5, 5) }, (_, i) => <tr key={i} role="row" className="av-ghost" aria-hidden="true">{picked && <td className="av-pick-cell" />}{columns.map((c, k) => <td key={c.key} className={isNumber.get(c.key) ? 'av-n' : undefined} data-place={places.get(c.key)}><i style={{ width: `${[58, 42, 50, 36][(i + k) % 4]}%` }} /></td>)}{details && <td className="av-open-cell" />}{actions && <td className="av-actions" />}</tr>)}
+            {ghosts && Array.from({ length: Math.min(p.pageSize ?? 5, 5) }, (_, i) => <tr key={i} role="row" className="av-ghost" aria-hidden="true">{picked && <td className="av-pick-cell" />}{picture && <td className="av-picture"><i style={{ width: 40, height: 40 }} /></td>}{columns.map((c, k) => <td key={c.key} className={isNumber.get(c.key) ? 'av-n' : undefined} data-place={places.get(c.key)}><i style={{ width: `${[58, 42, 50, 36][(i + k) % 4]}%` }} /></td>)}{details && <td className="av-open-cell" />}{actions && <td className="av-actions" />}</tr>)}
             {lost && <tr role="row" className="av-says"><td role="cell" colSpan={width}><p className="av-problem"><ErrorIcon /><span>{p.error}</span></p>{p.onRetry && <Button onClick={p.onRetry}>Try again</Button>}</td></tr>}
             {nothing && <tr role="row" className="av-says"><td role="cell" colSpan={width}>{rows.length ? <><p>{query ? <>Nothing matches “{query}”{active ? ` in ${active.label}` : ''}.</> : <>Nothing in {active?.label}.</>}</p><Button onClick={() => { setQuery(''); setFilter(null) }}>Show all {rows.length}</Button></> : (p.empty ?? <p>Nothing here yet.</p>)}</td></tr>}
             {!ghosts && !lost && shown.map((r) => {
@@ -206,6 +209,7 @@ export function Table<R>(p: TableProps<R>) {
                 <Fragment key={key}>
                   <tr role="row" data-on={on.has(key) || undefined} data-open={isOpen || undefined} data-attention={look}>
                     {picked && <td role="cell" className="av-pick-cell"><Pick name={`Pick ${name}`} on={on.has(key)} onChange={() => setOn(flip(on, key))} /></td>}
+                    {picture && <td role="cell" className="av-picture">{picture(r)}</td>}
                     {columns.map((c, i) => {
                       const inside = c.cell ? c.cell(r) : plain(valueOf(c, r))
                       const shared = { className: isNumber.get(c.key) ? 'av-n' : undefined, 'data-place': places.get(c.key), 'data-label': c.label, children: blank(inside as Value) ? <span className="av-none">None</span> : inside }
@@ -221,7 +225,7 @@ export function Table<R>(p: TableProps<R>) {
           </tbody>
           {totals && (
             <tfoot role="rowgroup"><tr role="row">
-              {picked && <td role="cell" className="av-pick-cell" />}
+              {picked && <td role="cell" className="av-pick-cell" />}{picture && <td role="cell" className="av-picture" />}
               {columns.map((c, i) => { const t = typeof c.total === 'function' ? c.total(found) : c.total; const cls = isNumber.get(c.key) ? 'av-n' : undefined; return i === 0 ? <th key={c.key} role="rowheader" scope="row" className={cls}>{t ?? 'Total'}</th> : <td key={c.key} role="cell" className={cls} data-label={c.label} data-empty={t === undefined || undefined}>{t}</td> })}
               {details && <td role="cell" />}{actions && <td role="cell" />}
             </tr></tfoot>

@@ -1,6 +1,6 @@
-import { Moon, SlidersHorizontal, Sun } from '@phosphor-icons/react'
+import { SlidersHorizontal } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Dialog, Messages, Search, Segments, Shortcuts, SliderField, Theme, useShortcuts, type DesignOptions, type Look, type SearchItem } from '@ananthvk/ui'
+import { Button, Dialog, Messages, Search, Segments, Shortcuts, SliderField, Theme, ThemeSwitch, useShortcuts, type DesignOptions, type Look, type SearchItem } from '@ananthvk/ui'
 import { createDesign } from '@ananthvk/ui/theme'
 import { Around } from './Around'
 import { Days } from './Days'
@@ -47,7 +47,7 @@ export function Demo() {
           <strong>@ananthvk/ui</strong>
           <div className="row">
             <Search items={find} placeholder="Find a component" />
-            <Button iconOnly icon={mode === 'light' ? <Moon weight="bold" /> : <Sun weight="bold" />} onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? 'Switch to dark' : 'Switch to light'}</Button>
+            <ThemeSwitch kind="plain" onModeChange={setMode} />
             <More look={look} accent={accent} own={own} setOwn={setOwn} />
           </div>
         </div>
@@ -60,7 +60,7 @@ export function Demo() {
         </div>
       </header>
       <nav ref={nav} className="pages" aria-label="Components">{Object.entries(pages).map(([id, [name]]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => go(id as Page)}>{name}</button>)}</nav>
-      <main key={page}>{{ around: <Around find={find} list={list} setList={setList} />, fields: <Fields />, calendar: <Days />, data: <Data />, messages: <Says />, trouble: <TroublePage />, reading: <Reading />, game: <Play /> }[page]}</main>
+      <main key={page}>{{ around: <Around find={find} setMode={setMode} list={list} setList={setList} />, fields: <Fields />, calendar: <Days />, data: <Data />, messages: <Says />, trouble: <TroublePage />, reading: <Reading />, game: <Play /> }[page]}</main>
       <Messages />
       <Shortcuts kind={list} button="none" />
     </Theme>

@@ -4,7 +4,7 @@ import { applyLook, findLook, lookParts, spacing as spaced, type LookPart, type 
 import { readDesign } from './system/read.js'
 import { resetCSS } from './system/reset.js'
 import { applyChanges } from './system/schema.js'
-import { tokens } from './system/tokens.js'
+import { phoneGutter, tokens } from './system/tokens.js'
 import type { Design, LookId, Theme, ThemeColour } from './system/types.js'
 
 export type { Design } from './system/types.js'
@@ -119,6 +119,8 @@ export function themeCSS(design: Design, scope = ':root', inside = false): strin
     if (design.start === 'device') out.push(`@media (prefers-color-scheme: dark) {\n${block(`${scope}:not([data-theme])`, own(1))}\n}`)
     for (const t of shown) out.push(block(within(t), own(t)))
   }
+  const edge = `{ --gutter: ${phoneGutter(design)}; }`
+  out.push(inside ? `@container av-inside (max-width: 719px) {\n  ${scope} > * ${edge}\n}` : `@media (max-width: 719px) {\n  ${scope} ${edge}\n}`)
   out.push(`@media (prefers-reduced-motion: reduce) {\n  ${scope} { --time-quick: 0ms; --time-move: 0ms; --game-ease: 0ms; }\n}`)
   return out.join('\n') + '\n'
 }

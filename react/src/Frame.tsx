@@ -74,10 +74,10 @@ export interface SiteHeaderProps extends Around<NavLink> {
   /** At the right, after the links, such as Search or the theme switch. */
   end?: ReactNode
 }
-/** The top of a website: the mark and name on the left, and two to four links on the right. No menu button. */
+/** The top of a website: the mark and name on the left, and two to four links on the right. No menu button. With no links it is only the name and the end. */
 export const SiteHeader = ({ name, mark, links, current, link, label = 'Main', home = '/', end }: SiteHeaderProps) => (
   <header className="av-site-top">
     <Go href={home} link={link} className="av-name">{mark}<span>{name}</span></Go>
-    <div className="av-site-end"><nav aria-label={label}>{links.map((l) => <Go key={l.href} href={l.href} link={link} aria-current={l.href === current ? 'page' : undefined}>{l.label}</Go>)}</nav>{end}</div>
+    <div className="av-site-end">{links.length > 0 && <nav aria-label={label}>{links.map((l) => <Go key={l.href} href={l.href} link={link} aria-current={l.href === current ? 'page' : undefined}>{l.label}</Go>)}</nav>}{end}</div>
   </header>
 )

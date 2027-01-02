@@ -66,6 +66,16 @@ The design site itself is now built from this package. What it needed and a site
 - **Keys go by their letter**, so they fit the label on any keyboard. Only a layout without that letter, such as Hindi or Greek, goes by the place of the key.
 - **Single keys can be turned off**, because they get in the way of people who speak to their computer.
 
+What the first real pages ran into:
+
+- **The page edge is at most 20px on a phone**, in the stylesheet, the theme file and `Theme`. It was the one for a computer everywhere, and only some parts made it smaller by themselves. The number comes from the design.
+- **A header is one row on a phone as long as it fits.** When it doesn't, the links start the next line and the button ends it. There is still no menu button, because two to four links don't need to be hidden.
+- **`ThemeSwitch` asks the page which theme shows** and doesn't keep its own idea of it. So it is right with a theme file, in a `Theme`, when the device decides and when there are two of them.
+- **A picture in a table is its own column.** Inside the first cell it could only stand beside the title on a phone, never beside both lines.
+- **The colours of a game are slow only at its opening.** The rule was always on, so a switch to dark took a second and a half there.
+- **The board has no fixed limit any more**, only what the window has room for, up to 760px. On a phone there is always room for two lines about the round, so that words that wrap don't move the board under a finger.
+- **Messages go to the top on a phone while a dialog is open.** The dialog comes from the bottom there, and they covered its fields and buttons.
+
 ## Publishing
 
 - **Merging a higher version is the release.** The action tests, packs and hands it to npm. It does nothing when npm already has that version.
