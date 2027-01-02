@@ -4,6 +4,32 @@ React components in the looks of ananthvk design (https://design.ananthvk.com). 
 
 **The one rule: use these parts, and don't rebuild them.** A button made by hand next to these is the thing this package exists to stop. If a part is missing, build it from the variables below and say so to the person you work for.
 
+## Use what is settled first
+
+What you generate comes out a little different each time, and that is how a design drifts from one page to the next. Go down this list and stop at the first that fits:
+
+1. A part of this package, or one the project already has. Use it as it is.
+2. A variable, for every colour, size, space, corner and time. Never a value that only looks close.
+3. A tool or script that gives the same answer every time, for anything that can be computed or checked, such as contrast, widths and formatting. Don't judge those by eye.
+4. Something new, when nothing above covers it. Build it once from the variables, in one place, and use that one everywhere.
+
+Save your judgement for what should differ: the content, what matters most on the page and how it is composed.
+
+## Principles
+
+For every page you make with these parts, in any look. When a rule further down and a principle seem to disagree, ask which one helps the person using the page.
+
+1. **Decide everything.** Be able to say why each font, colour, size, section and movement is there. A default is a good answer once you have looked at it and kept it. One that nobody noticed is what makes a page look like all the others.
+2. **Make it belong to this project.** Put another product's name on the page. Whatever still fits says nothing yet, so replace it with this project's own facts, names, pictures and words.
+3. **Put one thing first.** Settle what someone came to do, and give that the most room. Things that matter equally look equal, and the rest stays quiet.
+4. **Say it once.** Position, size and a clear name explain most things. Add a label, a description or a closing line only when it says something the page doesn't show.
+5. **Show what is needed now.** Common choices are open. Exact values, rare settings and long detail are one press away, under a name that says what is inside, and search finds them too. A page that exists to show a collection keeps all of it open, because seeing it is why people came.
+6. **Be true and exact.** Use real content from the start. Ask for a missing fact or write without it, and never invent numbers, praise, customers or someone's opinion. Give a number when its value is the point, and say what it means.
+7. **Write the way a person talks.** Start with the point, in plain words and full stops. Name the case instead of "most teams". Keep an opinion with its reason and a sentence that is a little uneven. Leave out praise for the product, such as seamless, powerful or effortless, and lines that only announce the next one.
+8. **Plan for the bad day.** No data, a slow or lost connection, a failed save, no access, one item, ten thousand items and a very long name are all part of the design, and get the same care as the full screen. "Design the unhappy paths" has the parts for them.
+9. **Move and decorate for a reason.** Motion answers something a person did or shows what changed. If an effect can go and nothing is lost, it goes.
+10. **Use it before you hand it over.** On a phone, on a slow connection, with only the keyboard, with nothing in it. Then let someone else try, without helping, and change what made them stop.
+
 ## Set up
 
 ```
@@ -94,6 +120,7 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 | Say how saving by itself went | `<Saved state>` | A toast after every letter |
 | Keep what someone is writing | `useDraft('reply-12')` | Losing it on a reload |
 | A form, or the one thing that needs something done | `<Panel>` | A panel around every group |
+| Exact values and settings few people need | `<Folds>`, with `now` for what is set inside | Everything open at once, or closing the one thing people came for |
 | Long text | `<Article>` | |
 | Show things with the same facts | `<Table>` | A grid of cards |
 
@@ -141,7 +168,7 @@ Before you finish, make each one happen: turn the network off in the browser, le
 
 **Menu** with `MenuItem` (`onClick` or `href`, `icon`, `keys`, `danger`, `disabled`), `MenuLine`, `MenuGroup`, `MenuCheck`, `MenuChoice` and `MenuMore`. What deletes comes last, after a line.
 
-**say, ask, Note, Confirm, Messages.** `say()` and `ask()` work in any code, not only in components, as long as `<Messages />` is on the page. `say(words, { tone, undo, action, seconds })` returns a function that takes the message away. `ask({ title, text, action, safe, danger })` gives true or false. `<Messages place="inline">` shows messages in the page where it stands. `createMessages()` gives a `say`, `ask` and `Messages` of their own, for a page with two areas that each speak for themselves, such as an editor beside its preview. Give each its own `label` for screen readers. `Confirm` is the same question as a component, for a deletion that takes a while: when `onConfirm` fails, it stays open and says so.
+**say, ask, Note, Confirm, Messages.** `say()` and `ask()` work in any code, in a component or outside one, as long as `<Messages />` is on the page. `say(words, { tone, undo, action, seconds })` returns a function that takes the message away. `ask({ title, text, action, safe, danger })` gives true or false. `<Messages place="inline">` shows messages in the page where it stands. `createMessages()` gives a `say`, `ask` and `Messages` of their own, for a page with two areas that each speak for themselves, such as an editor beside its preview. Give each its own `label` for screen readers. `Confirm` is the same question as a component, for a deletion that takes a while: when `onConfirm` fails, it stays open and says so.
 
 **Table.** Order, search, filters, picking, actions, details, totals, pages, loading, failing and empty are built in. In a narrow place each row becomes two lines and opens with a press, so don't build a second list for phones.
 
@@ -201,7 +228,7 @@ FileField also takes `maxSize` in MB. It names the file that is too large or of 
 <LineChart title="Requests" unit="Per second, last 24 hours" labels={hours} series={[{ name: 'Today', values }]} />
 ```
 
-**Article, Code, Quote, Keys, Tag, Folds, Panel.** Article takes plain HTML inside. `Code` has `code`, `file`, `plain` for output, and a Copy button. Folds are questions that open. `<Panel full>` is filled with the accent, once on a page at most, and the parts inside change their colours with it.
+**Article, Code, Quote, Keys, Tag, Folds, Panel.** Article takes plain HTML inside. `Code` has `code`, `file`, `plain` for output, and a Copy button. Folds are questions, or settings few people need, that open one by one. `now` says what is set inside while one is closed, such as `{ title: 'Exact corners', now: '13 and 8 px', content }`. `<Panel full>` is filled with the accent, once on a page at most, and the parts inside change their colours with it.
 
 **Loading, Empty.** Loading stays away for the first moments. Empty says what is missing in `title`, how to get there in `text`, and has one button in `action`. Loading with `slow` says so after ten seconds (`slowAfter`), and `action` is the way out.
 
@@ -221,7 +248,8 @@ Charts take `null` for a missing number and leave a gap there, and `empty` says 
 
 Use the variables, never raw colours or sizes: `--bg`, `--surface`, `--heading`, `--ink`, `--muted`, `--line`, `--accent-fill` with `--on-fill`, `--link`, `--success`, `--warning`, `--error`, `--radius`, `--radius-panel`, `--radius-small`, `--gap`, `--row`, `--card`, `--section`, `--gutter`, `--h1` to `--h6`, `--body`, `--small`, `--button-height`, `--field-height`, `--line-width`, `--time-quick`, `--time-move`. The rest are in `dist/styles.css`.
 
-- No cards around everything, no gradients, glows or emoji icons, and no small capital labels above headings.
+- No cards around everything, no gradients, glows or emoji icons, and no small capital labels or badges above headings. No row of big statistics, no coloured stripe along one edge of a box, and no single word of a heading in another font or colour.
+- Number things only when their order matters.
 - Icons are Phosphor: bold in buttons, menus and fields, duotone where they stand large, fill for the selected one.
 - One thing on a screen is clearly the loudest. Things you press are at least 44px.
 - Every state of "Design the unhappy paths" exists.

@@ -144,6 +144,16 @@ part('inside', async () => { // A part of a page that stands for a screen
   await question.getByRole('button', { name: 'Delete' }).click(); await area.getByText('Album deleted').waitFor(); ok('and its answers', true)
   await done(p, 'inside')
 })
+part('around', async () => { // The search again while it is still closing. This one has to move, so it can't ask for less motion.
+  const c = await browser.newContext({ viewport: { width: 1280, height: 860 } }), p = await c.newPage(); p.setDefaultTimeout(5000)
+  await p.goto(`${page}?page=around`); await p.waitForSelector('main h1')
+  const box = p.getByRole('dialog').getByRole('combobox')
+  await p.keyboard.press('Control+k'); await box.waitFor(); await p.waitForTimeout(300)
+  // Both keys in one go, so that a slow computer can't let it finish closing in between.
+  await p.evaluate(() => { const press = (key, more) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more })); press('k', { ctrlKey: true }); return new Promise((done) => setTimeout(() => { press('k', { ctrlKey: true }); done() }, 50)) })
+  await p.waitForTimeout(500); ok('Ctrl K opens the search again while it is still closing', await box.count() === 1)
+  await c.close()
+})
 part('around', async () => { // Getting around
   const p = await open({ on: 'around' })
   await p.keyboard.press('Control+k'); const find = p.getByRole('dialog').getByRole('combobox'); await find.waitFor(); await p.waitForTimeout(100)
@@ -169,6 +179,9 @@ part('rest', async () => { // Charts, dialogs, reading and the game
   await check(p, 'with a dialog open')
   await p.keyboard.press('Escape'); await p.getByRole('dialog').waitFor({ state: 'detached' }); ok('and gives the focus back', (await focused(p)) === 'Add service', await focused(p))
   await p.getByRole('button', { name: 'Remove Home' }).click(); ok('a label can go', (await p.locator('.av-tag', { hasText: 'Home' }).count()) === 0)
+  await turn(p, 'fields')
+  const fold = p.locator('.av-folds summary', { hasText: 'When a copy fails' }); ok('a closed fold says what is set inside', (await fold.innerText()).includes('Tries 3 more times'), await fold.innerText())
+  await fold.click(); ok('and an open one leaves that to the fields', !(await fold.innerText()).includes('Tries')); await check(p, 'with a fold open')
   await turn(p, 'reading')
   await p.getByText('Can I get one file back?').click(); ok('a question opens', await p.getByText('Open a backup, find the file').isVisible())
   await turn(p, 'game')

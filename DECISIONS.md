@@ -42,6 +42,15 @@ The design site itself is now built from this package. What it needed and a site
 - **The actions of a row may be a word on a phone.** The place beside the row was made for three dots only, and "Delete" stood outside it.
 - **The labels under a chart reach its end** when a slightly wider step makes that possible, so a day reads 0:00 to 24:00.
 
+## 0.4.0, 2 January 2027
+
+- **Ten principles in the guide**, before the parts. The parts settle how things look and behave, and a page made of them can still say nothing, repeat itself or show everything at once. They are written out there and not linked, so that an agent only follows what came with the version it has.
+- **"Use what is settled first"** is the order to work in: a part, a variable, a tool that computes the answer, and only then something new.
+- **Ctrl K works right after something closed.** A dialog stays in the page for a fifth of a second while it goes away, and the shortcut took it for an open one.
+- **A fold can say what is set inside.** Without that, closing a group of settings hides whether anyone changed it. It goes away once the fold is open, because the settings themselves say it then.
+- **Drawn has a small drawing on an empty screen**, and no dotted shapes, as the design has it now.
+- **A test for words** finds long dashes and praise nobody can check in the parts and the guide. Whether a text says something of its own stays with a person.
+
 ## Publishing
 
 - **Merging a higher version is the release.** The action tests, packs and hands it to npm. It does nothing when npm already has that version.

@@ -19,10 +19,10 @@ export const Tag = ({ tone, icon, onRemove, children }: { tone?: 'success' | 'wa
   <span className={tone ? `av-tag av-${tone}` : 'av-tag'} data-removes={onRemove ? '' : undefined}>{icon ?? (tone && signs[tone])}{children}{onRemove && <button type="button" aria-label={`Remove ${children}`} onClick={onRemove}><CloseIcon /></button>}</span>
 )
 
-export interface Fold { title: string; content: ReactNode; /** Open from the start. */ open?: boolean }
-/** Answers that open one by one. They are plain HTML, so they open without scripts, and the browser finds words inside closed ones. */
+export interface Fold { title: string; content: ReactNode; /** Open from the start. */ open?: boolean; /** What is set inside, such as "13 and 8 px". Shown under the title while it is closed. */ now?: ReactNode }
+/** Answers, or settings few people need, that open one by one. They are plain HTML, so they open without scripts, and the browser finds words inside closed ones. */
 export const Folds = ({ items, one }: { items: readonly Fold[]; /** Opening one closes the others. Needs a name that no other group on the page has. */ one?: string }) => (
-  <div className="av-folds">{items.map((f) => <details key={f.title} open={f.open} name={one}><summary>{f.title}<span className="av-caret"><DownIcon /></span></summary><div>{f.content}</div></details>)}</div>
+  <div className="av-folds">{items.map((f) => <details key={f.title} open={f.open} name={one}><summary><span>{f.title}{f.now != null && <span className="av-fold-now">{f.now}</span>}</span><span className="av-caret"><DownIcon /></span></summary><div>{f.content}</div></details>)}</div>
 )
 
 // Enough for the common languages. For more, give the output of any highlighter as children and use the --code- colours.
