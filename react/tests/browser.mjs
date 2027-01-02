@@ -265,6 +265,8 @@ part('settings', async () => { // Settings change every part at once
   const p = await open({ on: 'data' })
   await p.getByRole('button', { name: 'Change the design' }).click()
   await p.getByRole('textbox', { name: /^Corners/ }).fill('0'); await p.keyboard.press('Enter')
+  await p.getByRole('radio', { name: 'For charts' }).click()
+  ok('a second accent goes to its job', await p.locator('.av-page').first().evaluate((e) => { const v = (n) => getComputedStyle(e).getPropertyValue(n).trim(); return !!v('--accent-2') && v('--chart') === v('--accent-2') && v('--accent-fill') !== v('--accent-2') }))
   await p.getByRole('radio', { name: 'Sideways' }).click(); await check(p, 'with the settings open')
   await p.getByRole('button', { name: 'Done' }).click()
   ok('a setting reaches the parts', (await p.locator('.av-table').getAttribute('data-narrow')) === 'scroll' && (await p.getByRole('button', { name: 'Add service' }).evaluate((e) => getComputedStyle(e).borderTopLeftRadius)) === '0px')

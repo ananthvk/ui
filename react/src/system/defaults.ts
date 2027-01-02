@@ -49,6 +49,7 @@ export const earlier = (): Design => ({
   linked: true,
   colour: [colour(), colour()],
   accentOn: 'actions',
+  accents: [],
   fonts: { display: { family: 'Plus Jakarta Sans', own: false }, text: { family: 'IBM Plex Sans', own: false }, article: { family: 'IBM Plex Sans', own: false }, code: { family: 'Commit Mono', own: false } },
   headingWeight: 600,
   headingWidth: 100,

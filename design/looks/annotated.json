@@ -179,6 +179,17 @@
           "hex": "#0b0b11"
         }
       },
+      "art-accent": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0,
+            0.4431,
+            0.6039
+          ],
+          "hex": "#00719a"
+        }
+      },
       "link": {
         "$value": {
           "colorSpace": "srgb",
@@ -865,6 +876,17 @@
             0.1961
           ],
           "hex": "#303032"
+        }
+      },
+      "art-accent": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4392,
+            0.8118,
+            1
+          ],
+          "hex": "#70cfff"
         }
       },
       "link": {

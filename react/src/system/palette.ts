@@ -55,6 +55,12 @@ export function line(c: ThemeColour, t: Theme, p: Palette): Hex {
   return blend(c.tone === 'warm' ? tint('#5D4516', c, t, false) : panelInk(c, t), p.background, c.line / 100)
 }
 
+/** A filled shape in this colour, moved only as far as the words on it need. */
+function solid(hex: Hex, bg: Hex): Hex {
+  const label = onColour(hex, bg)
+  return ratio(hex, label) < 4.5 ? fit(hex, [label], 4.5, luminance(label) < 0.2) : hex
+}
+
 export interface Palette { background: Hex; surface: Hex; heading: Hex; ink: Hex; muted: Hex; accent: Hex; onAccent: Hex; fill: Hex; onFill: Hex; /** For screens and areas that are the accent itself. */ full: Hex; onFull: Hex }
 export function palette(c: ThemeColour, t: Theme): Palette {
   const o = c.over
@@ -73,20 +79,27 @@ export function palette(c: ThemeColour, t: Theme): Palette {
   const accent = o.accent ?? fit(chosenAccent(c).pair[t], on, 4.6, !!t)
   let fill = accent
   if (c.fill === 'vivid' && !o.accent) {
-    fill = isStartColour(c) ? c.seed : chosenAccent(c).pair[1]
-    const label = onColour(fill, bg)
-    if (ratio(fill, label) < 4.5) fill = fit(fill, [label], 4.5, luminance(label) < 0.2)
+    fill = solid(isStartColour(c) ? c.seed : chosenAccent(c).pair[1], bg)
   }
   // Solid buttons and areas of accent want the bright version, which carries dark words in both themes.
   const bright = o.accent ?? (isStartColour(c) ? c.seed : chosenAccent(c).pair[1])
   let full = fill
   if (c.fill === 'ink') {
-    full = bright
-    const label = onColour(full, bg)
-    if (ratio(full, label) < 4.5) full = fit(full, [label], 4.5, luminance(label) < 0.2)
+    full = solid(bright, bg)
     fill = text('heading', 7)
   }
   return { background: bg, surface, heading: text('heading', 7), ink: text('ink', 7), muted: text('muted', 4.6), accent, onAccent: onColour(accent, bg), fill, onFill: onColour(fill, bg), full, onFull: onColour(full, bg) }
+}
+
+export interface AccentShades { /** For words, lines and marks. */ accent: Hex; onAccent: Hex; /** For filled shapes. */ full: Hex; onFull: Hex }
+/** The accents besides the first, with the same contrast as the first. */
+export function moreAccents(d: Design, t: Theme): AccentShades[] {
+  if (!d.accents.length) return []
+  const { background: bg, surface } = palette(d.colour[t], t)
+  return d.accents.map(({ colour }) => {
+    const accent = fit(colour, [bg, surface], 4.6, !!t), full = solid(colour, bg)
+    return { accent, onAccent: onColour(accent, bg), full, onFull: onColour(full, bg) }
+  })
 }
 
 /** Colours for code. Words and strings take the accent's neighbours and numbers its opposite, as strong as the accent, on a panel or the page. */
@@ -109,7 +122,7 @@ function statusHues(d: Design, themes: Theme[]): { hue: Record<StatusName, numbe
   const shades = themes.map((t) => {
     const c = d.colour[t]
     const p = palette(c, t)
-    return { t, c, on: [p.background, p.surface], accents: [p.accent, ...(c.fill === 'ink' ? [] : [p.fill])] }
+    return { t, c, on: [p.background, p.surface], accents: [p.accent, ...(c.fill === 'ink' ? [] : [p.fill]), ...moreAccents(d, t).flatMap((a) => [a.accent, a.full])] }
   })
   const at = (h: number, s: (typeof shades)[number]) => fit(rgb(s.t ? 0.82 : 0.5, statusChroma(s.c, s.t), h), s.on, 4.6, !!s.t)
   const hue = {} as Record<StatusName, number>
@@ -119,8 +132,10 @@ function statusHues(d: Design, themes: Theme[]): { hue: Record<StatusName, numbe
     const options = [ideal, ...Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)].sort((a, b) => Math.abs(a - ideal) - Math.abs(b - ideal))
     const clear = options.find((h) => !shades.some((s) => s.accents.some((a) => tooClose(a, at(h, s)))))
     if (clear === undefined) {
-      const h = lch(shades[shades.length - 1]!.accents[0]!)[2]
-      hue[k] = hueGap(h, lo) > hueGap(h, hi) ? lo : hi
+      // As far away as its range allows, from every accent there is.
+      const last = shades[shades.length - 1]!.accents, taken = (d.accents.length ? last : last.slice(0, 1)).map((a) => lch(a)[2])
+      const room = (h: number) => Math.min(...taken.map((a) => hueGap(a, h)))
+      hue[k] = d.accents.length ? options.reduce((a, b) => (room(b) > room(a) ? b : a)) : room(lo) > room(hi) ? lo : hi
       near.push(k)
     } else hue[k] = clear
   }
@@ -131,7 +146,7 @@ const statusChroma = (c: ThemeColour, t: Theme) => (c.status === 'strong' ? [0.1
 const shownThemes = (d: Design): Theme[] => (d.themes === 'both' ? [0, 1] : d.themes === 'dark' ? [1] : [0])
 let cache: { key: string; set: StatusSet } | undefined
 export function statusSet(d: Design): StatusSet {
-  const key = JSON.stringify([d.colour, d.linked, d.themes])
+  const key = JSON.stringify([d.colour, d.linked, d.themes, d.accents])
   if (cache?.key === key) return cache.set
   const shown = shownThemes(d)
   const joint = statusHues(d, d.linked ? shown : [shown[shown.length - 1]!])
@@ -144,6 +159,34 @@ export function statusSet(d: Design): StatusSet {
   const set = { colours, near: [...new Set(shown.flatMap((t) => each[t]!.near))] }
   cache = { key, set }
   return set
+}
+
+/** What one accent is easily taken for: status colours, or another accent. 0 is the first accent. */
+export function mixUps(d: Design, i: number): { status: StatusName[]; accent: boolean } {
+  const set = statusSet(d)
+  if (!d.accents.length) return { status: set.near, accent: false }
+  const all = shownThemes(d).map((t) => ({ t, accents: [palette(d.colour[t], t).accent, ...moreAccents(d, t).map((a) => a.accent)] }))
+  return {
+    status: statusNames.filter((k) => all.some(({ t, accents }) => tooClose(accents[i]!, set.colours[t][k]))),
+    accent: all.some(({ accents }) => accents.some((a, j) => j !== i && tooClose(a, accents[i]!))),
+  }
+}
+const withAccent = (d: Design, i: number, colour: Hex): Design => ({ ...d, accents: d.accents.map((a, j) => (j === i ? { ...a, colour } : a)) })
+const isClear = (d: Design, i: number) => { const m = mixUps(d, i + 1); return !m.status.length && !m.accent && !statusSet(d).near.length }
+/** The nearest colour for one of the other accents that nothing else looks like. i counts from the second accent. */
+export function clearAccent(d: Design, i: number): Hex {
+  const [l, c, h] = lch(d.accents[i]!.colour)
+  for (let n = 2; n <= 180; n += 2) for (const s of [n, -n]) {
+    const colour = rgb(l, c, wrap(h + s)).toUpperCase()
+    if (isClear(withAccent(d, i, colour), i)) return colour
+  }
+  return d.accents[i]!.colour
+}
+/** A good next accent: across the wheel from the first, or the closest to that which is free. */
+export function nextAccent(d: Design): Hex {
+  const h = chosenAccent(d.colour[1]).hue, i = d.accents.length
+  const options = [180, 150, 210, 120, 240, 90, 270, 60, 300].map((turn) => rgb(0.81, 0.12, wrap(h + turn)).toUpperCase())
+  return options.find((colour) => isClear({ ...d, accents: [...d.accents, { colour, for: [] }] }, i)) ?? options[0]!
 }
 
 /** The nearest start colour whose accent no status colour needs. */

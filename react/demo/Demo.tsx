@@ -8,6 +8,7 @@ import { Fields } from './Fields'
 import { Play } from './Play'
 import { Data, Reading, Says } from './Show'
 import { TroublePage } from './Trouble'
+import { nextAccent } from '../src/system/palette'
 
 const looks: { value: Look; label: string }[] = [{ value: 'drawn', label: 'Drawn' }, { value: 'fullColour', label: 'Full colour' }, { value: 'annotated', label: 'Annotated' }, { value: 'quiet', label: 'Quiet' }]
 const accents = [['#70CFFF', 'Ice blue'], ['#ADBFFF', 'Indigo'], ['#FEA1CA', 'Pink'], ['#F2B566', 'Amber'], ['#84D99C', 'Green'], ['#4CDBD6', 'Teal']] as const
@@ -41,7 +42,7 @@ export function Demo() {
           <div className="row">
             <Search items={find} placeholder="Find a component" />
             <Button iconOnly icon={mode === 'light' ? <Moon weight="bold" /> : <Sun weight="bold" />} onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? 'Switch to dark' : 'Switch to light'}</Button>
-            <More look={look} own={own} setOwn={setOwn} />
+            <More look={look} accent={accent} own={own} setOwn={setOwn} />
           </div>
         </div>
         <div className="bar">
@@ -60,8 +61,8 @@ export function Demo() {
 }
 
 /** Some of the settings, live. Every other one in the design works the same way. */
-function More({ look, own, setOwn }: { look: Look; own: DesignOptions; setOwn: (d: DesignOptions) => void }) {
-  const d = createDesign({ ...own, look })
+function More({ look, accent, own, setOwn }: { look: Look; accent: string; own: DesignOptions; setOwn: (d: DesignOptions) => void }) {
+  const d = createDesign({ ...own, look, accent })
   const put = (more: DesignOptions) => setOwn({ ...own, ...more })
   const of = <const O extends readonly (readonly [string, string])[]>(...o: O) => o.map(([value, label]) => ({ value: value as O[number][0], label }))
   return (
@@ -71,6 +72,7 @@ function More({ look, own, setOwn }: { look: Look; own: DesignOptions; setOwn: (
         <SliderField label="Lines" exact unit="px" min={1} max={6} value={d.divider} onValueChange={(v) => put({ divider: v })} />
         <SliderField label="Base of buttons" exact unit="px" max={10} value={d.button.base} onValueChange={(v) => put({ button: { ...own.button, base: v } })} />
         <SliderField label="Text size" exact unit="px" min={14} max={22} value={d.body} onValueChange={(v) => put({ body: v })} />
+        <Segments wrap label="Second accent" value={d.accents[0]?.for[0] ?? 'none'} onValueChange={(job) => put({ accents: job === 'none' ? [] : [{ colour: nextAccent({ ...d, accents: [] }), for: [job] }] })} options={of(['none', 'None'], ['charts', 'For charts'], ['links', 'For links'], ['current', 'For the current page'])} />
         <Segments wrap label="Navigation" value={d.nav} onValueChange={(nav) => put({ nav })} options={of(['bar', 'Bar or sidebar'], ['top', 'Top'])} />
         <Segments wrap label="Fields" value={d.field.style} onValueChange={(style) => put({ field: { ...own.field, style } })} options={of(['outline', 'Outline'], ['set', 'Set in'], ['soft', 'Soft'], ['under', 'Line'])} />
         <Segments wrap label="Questions on a phone" value={d.dialog.style} onValueChange={(style) => put({ dialog: { ...own.dialog, style } })} options={of(['sheet', 'Sheet'], ['box', 'Box'])} />

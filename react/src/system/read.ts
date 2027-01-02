@@ -4,7 +4,7 @@ import { defaults, densities, earlier, scales, sizesFor, speeds } from './defaul
 import { family, monoFamilies, safeFontName } from './fonts.js'
 import { harmonies, mostOwn } from './harmony.js'
 import { cleanSVG, symbols } from './svg.js'
-import { overrideNames, ruleIds, type Design, type FontRole, type HarmonyId, type OverrideKey, type SymbolId, type Theme, type ThemeColour } from './types.js'
+import { jobs, overrideNames, ruleIds, type Design, type FontRole, type HarmonyId, type JobId, type MoreAccent, type OverrideKey, type SymbolId, type Theme, type ThemeColour } from './types.js'
 
 type Raw = Record<string, unknown>
 const object = (v: unknown): Raw => (v && typeof v === 'object' ? (v as Raw) : {})
@@ -53,6 +53,17 @@ function readColour(raw: unknown, or: ThemeColour): ThemeColour {
 /** Before version 6 the pen drawings and the background were off, so a design that doesn't mention them stays without. */
 const before6 = (r: Raw) => typeof r.version === 'number' && r.version < 6
 
+/** How many accents there can be besides the first. More than three in all and none of them stands for anything. */
+export const mostAccents = 2
+/** Each job belongs to one accent, so the first that asks for it gets it. */
+function readAccents(v: unknown): MoreAccent[] {
+  const taken = new Set<unknown>()
+  return (Array.isArray(v) ? v : []).map(object).filter((a) => isHex(a.colour)).slice(0, mostAccents).map((a) => ({
+    colour: a.colour as string,
+    for: (Array.isArray(a.for) ? a.for : []).filter((j): j is JobId => typeof j === 'string' && Object.hasOwn(jobs, j) && !taken.has(j) && !!taken.add(j)),
+  }))
+}
+
 /** Before version 5 the width came from how the accent is used. */
 const widthBefore = (accentOn: unknown) => (accentOn === 'fields' ? 680 : accentOn === 'notes' ? 620 : 820)
 
@@ -89,6 +100,7 @@ export function readDesign(input: unknown): Design {
     linked: r.linked !== false,
     colour: [readColour(colour[0], z.colour[0]), readColour(colour[1], z.colour[1])],
     accentOn: oneOf(r.accentOn, ['actions', 'press', 'fields', 'notes'], z.accentOn),
+    accents: readAccents(r.accents),
     fonts: { ...text, article: old && !fonts.article ? { ...text.text } : font('article') },
     headingWeight: within(r.headingWeight, 'headingWeight', z.headingWeight),
     headingWidth: within(r.headingWidth, 'headingWidth', z.headingWidth),

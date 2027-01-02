@@ -45,6 +45,12 @@ export interface ThemeColour {
   over: Partial<Record<OverrideKey, Hex>>
 }
 
+/** What another accent can take over. Buttons, switches and the focus line always keep the first. */
+export const jobs = { links: 'Links', current: 'The current page', charts: 'Charts', drawings: 'Drawings and notes', areas: 'Whole areas' } as const
+export type JobId = keyof typeof jobs
+/** An accent besides the first, for both themes, and the jobs it has. Without a job it is only there as variables. */
+export interface MoreAccent { colour: Hex; for: JobId[] }
+
 export type HarmonyId =
   | 'neighboursOpposite' | 'complement' | 'split' | 'triad' | 'square' | 'rectangle' | 'analogous' | 'wide' | 'close'
   | 'analogousOpposite' | 'aroundOpposite' | 'doubleSplit' | 'pentagon' | 'hexagon' | 'single' | 'own'
@@ -73,6 +79,9 @@ export interface Design {
   colour: PerTheme<ThemeColour>
   /** What the accent is for: things to press and the current page, only things to press, whole areas, or notes that point at things. */
   accentOn: 'actions' | 'press' | 'fields' | 'notes'
+
+  /** Up to two more accents. Most designs need none. */
+  accents: MoreAccent[]
 
   fonts: Record<FontRole, { family: string; own: boolean }>
   headingWeight: number

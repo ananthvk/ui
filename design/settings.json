@@ -91,6 +91,37 @@
       ],
       "description": "What the accent is for: actions and the current page, only things you press, whole areas, or notes that point at things."
     },
+    "accents": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "The accent, as hex. It is made readable in both themes."
+          },
+          "for": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "links",
+                "current",
+                "charts",
+                "drawings",
+                "areas"
+              ],
+              "description": "A job."
+            },
+            "description": "The jobs it takes over from the first accent."
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Up to 2 more accents, as a list such as [{\"colour\": \"#F09A5B\", \"for\": [\"charts\"]}]. The jobs are links, current, charts, drawings, areas, and each belongs to one accent. Main buttons keep the first. An empty list means one accent, which is enough for most designs."
+    },
     "colour": {
       "type": "object",
       "description": "Values here go to both themes. Use light or dark inside it to change one.",
