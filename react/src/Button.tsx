@@ -1,7 +1,8 @@
 'use client'
 import { Button as Base } from '@base-ui/react/button'
 import { useRender } from '@base-ui/react/use-render'
-import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react'
+import { useCallback, useRef, type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react'
+import { ariaKeys, readKeys, useButtonKeys, useKeyState } from './keys.js'
 import { Tip } from './Tip.js'
 
 interface Shared {
@@ -20,6 +21,8 @@ export interface ButtonProps extends Shared, Omit<ComponentPropsWithRef<'button'
   busy?: boolean
   /** What it says while it works, such as "Saving". */
   busyLabel?: string
+  /** A shortcut that presses it, such as "C", "Ctrl Enter" or "G S" for one after the other. It shows in a Tip and in the list of <Shortcuts />, which has to be on the page. */
+  keys?: string
 }
 export interface ButtonLinkProps extends Shared, Omit<ComponentPropsWithRef<'a'>, 'className'> {
   /** The link of a router, such as <Link to="/start" />. */
@@ -27,14 +30,19 @@ export interface ButtonLinkProps extends Shared, Omit<ComponentPropsWithRef<'a'>
 }
 export const buttonClass = (kind: Shared['kind'] = 'plain', more?: string) => [kind === 'quiet' ? 'av-link' : 'av-button', kind === 'main' && 'av-main', kind === 'danger' && 'av-danger', more].filter(Boolean).join(' ')
 
-export function Button({ kind, icon, iconOnly, big, busy, busyLabel, className, children, disabled, type = 'button', ...rest }: ButtonProps) {
+export function Button({ kind, icon, iconOnly, big, busy, busyLabel, className, children, disabled, type = 'button', keys, ref, ...rest }: ButtonProps) {
+  const own = useRef<HTMLButtonElement | null>(null)
+  const put = useCallback((el: HTMLButtonElement | null) => { own.current = el; if (typeof ref === 'function') return ref(el); if (ref) ref.current = el; return undefined }, [ref])
+  const state = useKeyState()
+  useButtonKeys(keys, typeof children === 'string' ? children : undefined, () => own.current)
+  const works = !!keys && state.on && (state.single || readKeys(keys)[0]!.ctrl)
   const button = (
-    <Base {...rest} type={type} disabled={disabled || busy} focusableWhenDisabled={busy ?? false} aria-busy={busy || undefined} className={buttonClass(kind, [iconOnly && 'av-icon-only', big && 'av-big', busy && 'av-busy', className].filter(Boolean).join(' '))}>
+    <Base aria-keyshortcuts={works ? ariaKeys(keys) : undefined} {...rest} ref={put} type={type} disabled={disabled || busy} focusableWhenDisabled={busy ?? false} aria-busy={busy || undefined} className={buttonClass(kind, [iconOnly && 'av-icon-only', big && 'av-big', busy && 'av-busy', className].filter(Boolean).join(' '))}>
       {busy ? <span className="av-ring" aria-hidden="true" /> : icon}
       <span className={iconOnly ? 'av-hidden' : undefined}>{busy && busyLabel ? busyLabel : children}</span>
     </Base>
   )
-  return iconOnly ? <Tip words={children}>{button}</Tip> : button
+  return iconOnly || keys ? <Tip words={iconOnly && children} keys={works ? keys : undefined} off={!iconOnly && !works}>{button}</Tip> : button
 }
 
 /** Goes somewhere, and looks like a button. It is a real link, so it opens in a new tab too. */
