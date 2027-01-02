@@ -3,9 +3,9 @@ import { densities, kindValues, kinds } from './defaults.js'
 import { lookIds, looks, applyLook } from './looks.js'
 import { families, monoFamilies, family } from './fonts.js'
 import { harmonies, mostOwn } from './harmony.js'
-import { limits, readDesign } from './read.js'
+import { limits, mostAccents, readDesign } from './read.js'
 import { symbols } from './svg.js'
-import { overrideNames, ruleIds, type Design } from './types.js'
+import { jobs, overrideNames, ruleIds, type Design } from './types.js'
 
 // Describes every setting, for LLMs and agents. A test checks it against the design itself.
 export interface Setting {
@@ -57,6 +57,7 @@ export const settings: Setting = group({
   start: one(['dark', 'light', 'device'], 'Which theme opens first.'),
   linked: { type: 'boolean', description: 'Both themes share their colour choices.' },
   accentOn: one(['actions', 'press', 'fields', 'notes'], 'What the accent is for: actions and the current page, only things you press, whole areas, or notes that point at things.'),
+  accents: { type: 'array', maxItems: mostAccents, items: group({ colour: colour('The accent, as hex. It is made readable in both themes.'), for: { type: 'array', items: one(Object.keys(jobs), 'A job.'), description: 'The jobs it takes over from the first accent.' } }), description: `Up to ${mostAccents} more accents, as a list such as [{"colour": "#F09A5B", "for": ["charts"]}]. The jobs are ${Object.keys(jobs).join(', ')}, and each belongs to one accent. Main buttons keep the first. An empty list means one accent, which is enough for most designs.` },
   colour: group({ ...themeColour, light: group(themeColour, 'Values for the light theme only.'), dark: group(themeColour, 'Values for the dark theme only.') }, 'Values here go to both themes. Use light or dark inside it to change one.'),
   fonts: group({ display: font(families.map((f) => f.name), 'headings'), text: font(families.map((f) => f.name), 'the interface and short text'), article: font(families.map((f) => f.name), 'long articles'), code: font(monoFamilies.map((f) => f.name), 'code') }),
   headingWeight: size('headingWeight', 'Heading weight.'),
@@ -175,6 +176,9 @@ export function applyChanges(from: Design, changes: unknown): Change {
         if (!Object.hasOwn(known[k]!.properties!, n)) ignored.push(`${k}.${n}`)
         else attempt(`${k}.${n}`, [[k, n]], x, k === 'mark' && n === 'svg' && x ? (got) => got !== '' : undefined)
       }
+    } else if (k === 'accents') {
+      // Written out in the order it is read, and without jobs it has none.
+      attempt(k, [[k]], v, (got) => Array.isArray(v) && same(got, v.map((a) => (isObject(a) ? { colour: a.colour, for: a.for ?? [] } : a))))
     } else attempt(k, [[k]], v)
   }
   // Themes that no longer share their choices can't stay linked.

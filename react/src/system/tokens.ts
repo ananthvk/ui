@@ -1,8 +1,8 @@
 // Copied from ananthvk design by tools/sync.mjs. Change it there, not here.
 import { blend, fit, lch, onColour, rgb, type Hex } from './color.js'
 import { stack } from './fonts.js'
-import { codeColours, line, panelInk, palette, statusSet, tint } from './palette.js'
-import type { Design, OverrideKey, Theme } from './types.js'
+import { codeColours, line, moreAccents, panelInk, palette, statusSet, tint } from './palette.js'
+import type { Design, JobId, OverrideKey, Theme } from './types.js'
 
 export type Tokens = Record<`--${string}`, string>
 const px = (n: number) => `${Math.round(n * 100) / 100}px`
@@ -45,7 +45,11 @@ export function tokens(d: Design, t: Theme): Tokens {
   const outlined = d.field.style === 'outline'
   const selected = plain ? blend(p.ink, p.background, 0.1) : mix(c.panel + 5)
   const field = { soft: at('#EBE5DA', '#212127'), set: at('#FFFDF9', '#0B0B11'), outline: p.background, under: blend(p.ink, p.background, 0.1) }[d.field.style]
-  const chart = d.chart.colour === 'text' ? p.heading : d.accentOn === 'fields' ? p.full : p.accent
+  // Another accent takes a job over completely, whatever the look would do there.
+  const more = moreAccents(d, t)
+  const does = (job: JobId) => more[d.accents.findIndex((a) => a.for.includes(job))]
+  const links = does('links'), current = does('current'), charts = does('charts'), areas = does('areas') ?? p
+  const chart = charts ? charts.accent : d.chart.colour === 'text' ? p.heading : d.accentOn === 'fields' ? p.full : p.accent
   return {
     '--bg': p.background,
     '--surface': p.surface,
@@ -61,14 +65,17 @@ export function tokens(d: Design, t: Theme): Tokens {
     '--accent-hover': ink ? blend(p.background, p.fill, 0.12) : blend(t ? '#FFFFFF' : '#000000', p.fill, 0.12),
     '--accent-press': ink ? blend(p.background, p.fill, 0.2) : pressed(p.fill),
     '--accent-edge': ink ? blend(p.background, p.fill, 0.42) : edge(p.fill),
-    '--accent-full': p.full,
-    '--on-full': p.onFull,
-    '--full-edge': edge(p.full),
-    '--link': open ? p.heading : p.accent,
-    '--link-line': p.accent,
-    '--selected': quiet ? selected : d.accentOn === 'notes' ? 'transparent' : p.heading,
-    '--on-selected': quiet ? fit(p.accent, [selected], 4.6, !!t) : d.accentOn === 'notes' ? p.heading : p.background,
-    '--here': quiet ? p.accent : p.heading,
+    '--accent-full': areas.full,
+    '--on-full': areas.onFull,
+    '--full-edge': edge(areas.full),
+    ...Object.fromEntries(more.flatMap((a, i) => [[`--accent-${i + 2}`, a.accent], [`--on-accent-${i + 2}`, a.onAccent], [`--accent-${i + 2}-full`, a.full], [`--on-accent-${i + 2}-full`, a.onFull]])),
+    '--art-accent': (does('drawings') ?? p).accent,
+    '--link': links?.accent ?? (open ? p.heading : p.accent),
+    '--link-line': (links ?? p).accent,
+    '--selected': quiet ? selected : d.accentOn === 'notes' ? 'transparent' : current?.accent ?? p.heading,
+    '--on-selected': quiet ? fit((current ?? p).accent, [selected], 4.6, !!t) : d.accentOn === 'notes' ? current?.accent ?? p.heading : current?.onAccent ?? p.background,
+    '--here': current?.accent ?? (quiet ? p.accent : p.heading),
+    '--here-line': (current ?? p).accent,
     ...Object.fromEntries(Object.entries(codeColours(d, t)).map(([k, v]) => [`--code-${k}`, v])),
     '--focus': { text: p.heading, mixed: blend(p.accent, p.heading, 0.5), accent: p.accent }[d.ringColour],
     '--success': status.success,
@@ -160,7 +167,7 @@ export function tokens(d: Design, t: Theme): Tokens {
     // Only where there is something behind the page. Paper has colours of its own and is only turned down.
     ...(d.backdrop.style === 'plain' ? {} : d.backdrop.style === 'paper' ? { '--backdrop-opacity': { faint: '.25', soft: '.35', normal: '.45', strong: '.8' }[d.backdrop.strength] } : {
       '--backdrop': blend(p.heading, p.background, backdropMix[d.backdrop.strength]),
-      '--backdrop-full': blend(p.onFull, p.full, backdropMix[d.backdrop.strength] + (d.backdrop.strength === 'faint' ? 0.02 : 0.03)),
+      '--backdrop-full': blend(areas.onFull, areas.full, backdropMix[d.backdrop.strength] + (d.backdrop.strength === 'faint' ? 0.02 : 0.03)),
     }),
 
     '--time-quick': `${d.motion.quick}ms`,

@@ -7,7 +7,7 @@ import { fits } from '../src/FileField.js'
 import { troubleWords } from '../src/Trouble.js'
 import { paintCode } from '../src/Read.js'
 import { findItems } from '../src/Search.js'
-import { createDesign, fontFiles, propsFor, readOptions, themeCSS, type Look } from '../src/theme.js'
+import { createDesign, fontFiles, propsFor, readOptions, themeCSS, type Design, type Look } from '../src/theme.js'
 
 const looks: Look[] = ['drawn', 'fullColour', 'annotated', 'quiet']
 afterEach(() => vi.restoreAllMocks())
@@ -28,6 +28,16 @@ describe('the design', () => {
     expect(createDesign({ accent: 'red', radius: 900 }).radius).toBe(13)
     expect(warn.mock.calls[0]![0]).toMatch(/radius, colour\.seed/)
     expect(readOptions({ look: 'loud' as Look }).ignored).toEqual(['look'])
+  })
+  it('takes more accents, and leaves one accent as it was', () => {
+    const accents: Design['accents'] = [{ colour: '#F09A5B', for: ['links', 'charts'] }, { colour: '#C7A6FF', for: ['areas'] }]
+    for (const look of looks) for (const t of [0, 1] as const) {
+      const one = tokens(createDesign({ look }), t) as Record<string, string>, more = tokens(createDesign({ look, accents }), t) as Record<string, string>
+      expect([more['--chart'], more['--link'], more['--accent-full'], more['--accent-fill'], more['--focus']], look).toEqual([more['--accent-2'], more['--accent-2'], more['--accent-3-full'], one['--accent-fill'], one['--focus']])
+      expect(one['--art-accent']).toBe(one['--accent'])
+    }
+    expect(themeCSS(createDesign())).not.toContain('--accent-2')
+    expect(themeCSS(createDesign({ accents }))).toContain('--accent-3-full')
   })
   it('names its fonts', () => expect(fontFiles(createDesign())).toContain('@ananthvk/ui/fonts/source-serif-4.css'))
 })

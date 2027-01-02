@@ -16,7 +16,7 @@ type Some<T> = T extends readonly unknown[] ? T : T extends object ? { [K in key
 /** Any part of a design. Leave out what should stay as the look has it. */
 export interface DesignOptions extends Some<Omit<Design, 'version' | 'colour' | 'fonts'>> {
   look?: LookChoice
-  /** The one accent colour, as #rrggbb. Everything else is worked out from it and stays readable. */
+  /** The accent colour, as #rrggbb. Everything else is worked out from it and stays readable. `accents` can add up to two more, each with its own jobs. */
   accent?: string
   /** Colour choices for both themes, or for one of them. */
   colour?: Some<ThemeColour> & { light?: Some<ThemeColour>; dark?: Some<ThemeColour> }

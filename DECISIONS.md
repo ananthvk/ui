@@ -51,6 +51,13 @@ The design site itself is now built from this package. What it needed and a site
 - **Drawn has a small drawing on an empty screen**, and no dotted shapes, as the design has it now.
 - **A test for words** finds long dashes and praise nobody can check in the parts and the guide. Whether a text says something of its own stays with a person.
 
+## The next version, not released yet
+
+- **More than one accent, when someone asks for it.** Up to two besides the first, because with four colours none of them stands for anything. Each takes over whole jobs, so that one job never has two colours.
+- **Main buttons, switches and focus always keep the first accent.** They are what people look for, and they are the same on every page.
+- **Another accent takes its job in every look**, also where the look would use the text colour. Someone who gives the charts a colour expects to see it.
+- **The status colours move away from every accent**, not only from the first.
+
 ## Publishing
 
 - **Merging a higher version is the release.** The action tests, packs and hands it to npm. It does nothing when npm already has that version.

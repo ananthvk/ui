@@ -9,7 +9,7 @@ const help = `Writes the design of a site as one CSS file, which goes after @ana
   npx ananthvk-ui theme --from design.json --out src/theme.css
 
   --look     drawn, fullColour, annotated or quiet
-  --accent   the one accent colour, as #rrggbb
+  --accent   the accent colour, as #rrggbb. More of them go into --set as accents
   --start    light, dark or device
   --from     a file saved with Project JSON on design.ananthvk.com
   --set      any other settings as JSON, such as '{"radius":6,"button":{"height":46}}'
