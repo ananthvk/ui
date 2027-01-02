@@ -64,12 +64,30 @@ Choose the theme with `<html data-theme="light">` or `"dark"`. Without it, `--st
 ```
 
 - `<Theme inside>` is for a part of a page that stands for a whole screen, such as a preview. Dialogs and messages stay in it, and the phone layouts follow its width and not the window's.
-- `look` is `drawn` (the default), `fullColour`, `annotated` or `quiet`. Mix them with `{ colour: 'quiet', lettering: 'annotated', shape: 'drawn' }`. Use one for a whole site. Drawn suits most, Quiet suits screens full of data, Full colour something loud, and Annotated long technical explanations.
+- `look` is one of the looks below. Parts of them can be mixed, with `{ colour: 'quiet', lettering: 'drawn', shape: 'drawn' }`.
+- `spacing` is `compact`, `balanced` (the default) or `roomy`, as `--spacing` in the command. Choose it once for the whole site.
 - `accent` is the accent. Every other colour is worked out from it and stays readable. Don't add another by yourself, because one is enough for most sites.
 - `accents` is for a person who asks for more: up to two, each with the jobs it takes over, such as `accents: [{ colour: '#F09A5B', for: ['charts'] }]`. The jobs are `links`, `current` (the current page), `charts`, `drawings` (drawings and notes) and `areas` (`Panel full` and the start of a game). The parts follow by themselves. Main buttons, switches and focus keep the first. For something of your own there are `--accent-2` for words and lines and `--accent-2-full` for filled shapes, with `--on-accent-2` and `--on-accent-2-full` for the words on them, and the same with 3. Give each accent one meaning and keep to it.
 - Every setting of the editor works, in `design`, in `--set` and in a file saved there with Project JSON (`from` or `--from`). They are listed in https://design.ananthvk.com/schema.json. Wrong ones are left out and named in the console.
 - With a file, a few choices can't be made by a stylesheet, such as the kind of navigation. The command names the props to add, for example `<Table narrow="scroll">`. `Theme` passes them on by itself.
 - With Tailwind, put the stylesheet in a layer so that its classes win: `@import '@ananthvk/ui/styles.css' layer(base);`. Without Tailwind, don't add another reset such as `* { padding: 0 }` inside a layer after it.
+
+## Which look
+
+<!-- Written by `npm run guide` from the design. Don't edit it here. -->
+
+Use one for a whole site, chosen by what the site is for. Without a choice it is Drawn, `drawn`.
+
+| What the site is for | `look` | `spacing` |
+| --- | --- | --- |
+| A blog, a journal, notes, docs, a personal site, a game, a small tool with one job, a form | `drawn` | `balanced` |
+| A portfolio or a collection, a few things that each deserve attention | `drawn` | `roomy` |
+| A dashboard, a tracker, an admin screen, a tool used every day with many rows and numbers | `quiet` | `compact` |
+
+- **Drawn**: big rounded headings, one thick line running through drawings, buttons and charts, a cream light page, a dark page in a deep shade of the accent, and only one loud thing at a time. It has the human touch, for pages people visit, read and remember. On a screen that someone watches for hours, its thick lines and big headings tire the eye.
+- **Quiet**: plain headings that are only a little larger than the text, thin lines, soft corners, a cream light page, a near black dark page, and the accent on links, the main button and the current page. It is easy on the eye for a long time. It is also the more ordinary one, so there the character has to come from the content: an exact sentence about how things are, the right thing first, real pictures where there are any.
+
+<!-- /guide -->
 
 ## Which part when
 

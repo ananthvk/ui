@@ -44,6 +44,7 @@
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node tools/css.mjs",
     "demo": "vite build demo",
     "test": "vitest run",
+    "guide": "vitest run tests/guide.test.ts",
     "pictures": "node tools/pictures.mjs",
     "test:browser": "node tests/browser.mjs",
     "check": "node tools/check.mjs",

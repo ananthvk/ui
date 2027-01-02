@@ -28,6 +28,12 @@ const read = async (name) => {
 }
 
 const { version, files } = JSON.parse(await read('files.json'))
+// This repository can be ahead of the site, with values that go live later. Those must not be taken back.
+const have = JSON.parse(readFileSync(join(root, 'design/version.json'), 'utf8')).design
+if (version.localeCompare(have, 'en', { numeric: true }) < 0) {
+  console.log(`Nothing taken: design ${version} there is older than ${have} here.`)
+  process.exit()
+}
 const write = {}
 for (const [name, hash] of Object.entries(files)) {
   const place = places.find(([shape]) => shape.test(name))
