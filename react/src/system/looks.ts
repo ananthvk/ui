@@ -22,7 +22,7 @@ export const looks: Record<LookId, Look> = {
     shape: () => ({
       space: { gap: 20, row: 14, section: 64, gutter: 56, card: 22 }, radius: 13, radiusPanel: 13, radiusSmall: 8, surfaces: 'flat', ring: 3, ringGap: 0, ringColour: 'mixed', divider: 3,
       button: { base: 5, height: 53, padding: 22, text: 16, weight: 600, off: 'line' }, field: { style: 'outline', line: 2, height: 52, padding: 15 },
-      chart: { fill: 'never', strength: 18, line: 5, colour: 'text', bars: 'outline', way: 'up', end: true }, empty: 'dotted', icon: { style: 'phosphor', size: 22, stroke: 2.25 }, art: { style: 'outline', stroke: 7, width: 560 },
+      chart: { fill: 'never', strength: 18, line: 5, colour: 'text', bars: 'outline', way: 'up', end: true }, empty: 'drawing', icon: { style: 'phosphor', size: 22, stroke: 2.25 }, art: { style: 'outline', stroke: 7, width: 560 },
       game: { opening: true, ease: 1600, title: 104, button: 67, radius: 13, base: 5, board: 'lines' },
     }),
   },

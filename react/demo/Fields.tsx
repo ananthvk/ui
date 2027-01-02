@@ -1,6 +1,6 @@
 import { ArrowsClockwise, Bell, CalendarBlank, FileArrowDown, FloppyDisk, Gear, GitBranch, Globe, HardDrives, Key, Plus, ShareNetwork, SquaresFour } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
-import { Button, ButtonLink, Checkbox, ColourField, DateField, FileField, Menu, MenuCheck, MenuChoice, MenuGroup, MenuItem, MenuLine, MenuMore, NumberField, Panel, RadioField, say, SearchSelect, Segments, SelectField, SliderField, Switch, TextField } from '@ananthvk/ui'
+import { Button, ButtonLink, Checkbox, ColourField, DateField, FileField, Folds, Menu, MenuCheck, MenuChoice, MenuGroup, MenuItem, MenuLine, MenuMore, NumberField, Panel, RadioField, say, SearchSelect, Segments, SelectField, SliderField, Switch, TextField } from '@ananthvk/ui'
 import { zones } from './data'
 import { Pick } from './Pick'
 
@@ -51,6 +51,7 @@ function Form() {
 function More() {
   const [colour, setColour] = useState('#F2B566')
   const [limit, setLimit] = useState(60)
+  const [tries, setTries] = useState<number | null>(3)
   return <>
     <SearchSelect label="Time zone" defaultValue="lisbon" options={zones} hint="Type a few letters. For long lists." />
     <div className="pair">
@@ -63,6 +64,7 @@ function More() {
     <Segments label="Sizes" wrap defaultValue="calm" options={[{ value: 'calm', label: 'Calm' }, { value: 'clear', label: 'Clear' }, { value: 'strong', label: 'Strong' }, { value: 'loud', label: 'Loud' }]} />
     <FileField label="Key file" accept=".pem,.pub,.txt" />
     <ColourField label="Label colour" value={colour} onValueChange={setColour} />
+    <Folds items={[{ title: 'When a copy fails', now: tries === 1 ? 'Tries once more' : `Tries ${tries ?? 0} more times`, content: <NumberField label="Times to try again" value={tries} onValueChange={setTries} min={0} max={9} /> }]} />
   </>
 }
 
