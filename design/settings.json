@@ -8,11 +8,9 @@
       "type": "string",
       "enum": [
         "drawn",
-        "fullColour",
-        "annotated",
-        "earlier"
+        "quiet"
       ],
-      "description": "Fills in colour, lettering and shape settings at once, before anything else in the same change. drawn is Drawn, fullColour is Full colour, annotated is Annotated, earlier is Quiet."
+      "description": "Fills in colour, lettering and shape settings at once, before anything else in the same change. drawn is Drawn, quiet is Quiet."
     },
     "name": {
       "type": "string",

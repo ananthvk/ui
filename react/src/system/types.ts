@@ -60,7 +60,7 @@ export type SymbolId = 'quarter' | 'rings' | 'steps' | 'petal' | 'gate' | 'pair'
 export interface Spaces { gap: number; row: number; section: number; gutter: number; card: number }
 export type Sizes = [number, number, number, number, number, number]
 export type FontRole = 'display' | 'text' | 'article' | 'code'
-export type LookId = 'drawn' | 'fullColour' | 'annotated' | 'earlier'
+export type { LookId } from './looks.js'
 
 export const ruleIds = ['colour', 'type', 'mark', 'layout', 'controls', 'navigation', 'messages', 'data', 'waiting', 'drawing', 'games', 'avoid', 'extra'] as const
 export type RuleId = (typeof ruleIds)[number]

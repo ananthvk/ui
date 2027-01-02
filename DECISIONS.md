@@ -57,6 +57,9 @@ The design site itself is now built from this package. What it needed and a site
 - **Main buttons, switches and focus always keep the first accent.** They are what people look for, and they are the same on every page.
 - **Another accent takes its job in every look**, also where the look would use the text colour. Someone who gives the charts a colour expects to see it.
 - **The status colours move away from every accent**, not only from the first.
+- **Drawn and Quiet are the looks on offer**, each for a kind of site, and the guide has a table for it. It is written from the design, so it can't say something else. Sites that chose another look earlier keep it.
+- **`spacing` is a word**, compact, balanced or roomy, because a dashboard and a portfolio need different room and nobody should have to find five numbers for it. The steps are measured from the look's own spacing.
+- **Nothing older is taken from the design site.** The values for the next version come from a build that isn't live yet, and the daily update would have put the old ones back.
 
 ## Publishing
 

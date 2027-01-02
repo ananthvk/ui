@@ -33,13 +33,13 @@ const colour = (): ThemeColour => ({
   seed: '#70CFFF', harmony: 'neighboursOpposite', own: [], pick: 0, angle: null, fill: 'readable', status: 'calm', background: 'default', text: 'neutral', tone: 'grey', panel: 5, line: 16, dim: 65, over: {},
 })
 
-/** What the site opens with: its maker's own design, which is the Drawn look with their pen drawings and faint background. CHANGES.md explains each choice. The name and symbol are stand ins for the visitor's own. */
+/** What the site opens with: its maker's own design, which is the Drawn look with their pen drawings and faint background. CHANGES.md explains each choice. It has no name, and a plain symbol stands in for the visitor's own mark. */
 export const defaults = (): Design => ({ ...applyLook(earlier(), 'drawn'), layout: 'offset', hand: true, backdrop: { style: 'drawings', strength: 'faint' } })
 
 /** What the site opened with up to version 1.1. Designs saved then are read on top of it, so they keep their look. */
 export const earlier = (): Design => ({
   version: 7,
-  name: 'John Smith',
+  name: '',
   kind: 'site',
   sizes: sizesFor(16, scales[1]!),
   space: { ...densities[1]!.space },

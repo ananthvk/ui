@@ -1,6 +1,6 @@
 import { defaults } from './system/defaults.js'
 import { usedFamilies } from './system/fonts.js'
-import { applyLook, lookParts, type LookPart } from './system/looks.js'
+import { applyLook, findLook, lookParts, spacing as spaced, type LookPart, type Step } from './system/looks.js'
 import { readDesign } from './system/read.js'
 import { resetCSS } from './system/reset.js'
 import { applyChanges } from './system/schema.js'
@@ -8,7 +8,8 @@ import { tokens } from './system/tokens.js'
 import type { Design, LookId, Theme, ThemeColour } from './system/types.js'
 
 export type { Design } from './system/types.js'
-export type Look = 'drawn' | 'fullColour' | 'annotated' | 'quiet'
+/** Every look the design has, by the key it has there. `earlier` is the older name of `quiet` in saved files. */
+export type Look = Exclude<LookId, 'earlier'> | 'quiet'
 /** One look, or a different one for each part. */
 export type LookChoice = Look | Partial<Record<LookPart, Look>>
 type Some<T> = T extends readonly unknown[] ? T : T extends object ? { [K in keyof T]?: Some<T[K]> | undefined } : T
@@ -16,6 +17,8 @@ type Some<T> = T extends readonly unknown[] ? T : T extends object ? { [K in key
 /** Any part of a design. Leave out what should stay as the look has it. */
 export interface DesignOptions extends Some<Omit<Design, 'version' | 'colour' | 'fonts'>> {
   look?: LookChoice
+  /** How much room things have: compact for dashboards, roomy for a portfolio. Without it, balanced. `space` sets each one. */
+  spacing?: Step
   /** The accent colour, as #rrggbb. Everything else is worked out from it and stays readable. `accents` can add up to two more, each with its own jobs. */
   accent?: string
   /** Colour choices for both themes, or for one of them. */
@@ -26,20 +29,21 @@ export interface DesignOptions extends Some<Omit<Design, 'version' | 'colour' | 
   from?: unknown
 }
 
-const ids: Record<Look, LookId> = { drawn: 'drawn', fullColour: 'fullColour', annotated: 'annotated', quiet: 'earlier' }
-
 /** The design for these options, and what couldn't be used because it isn't a setting or is out of range. */
 export function readOptions(options: DesignOptions = {}): { design: Design; ignored: string[] } {
-  const { from, look, accent, ...rest } = options
+  const { from, look, spacing, accent, ...rest } = options
   const ignored: string[] = []
   // The pen drawings and the background belong to the design site, so they never come along.
   let design: Design = { ...(from ? readDesign(from) : defaults()), hand: false, backdrop: { style: 'plain', strength: 'normal' } }
   const parts = Object.keys(lookParts) as LookPart[]
   const wanted = typeof look === 'string' ? Object.fromEntries(parts.map((p) => [p, look])) : (look ?? {})
   for (const [part, name] of Object.entries(wanted)) {
-    if (parts.includes(part as LookPart) && name && Object.hasOwn(ids, name)) design = applyLook(design, ids[name], [part as LookPart])
+    const id = findLook(name)
+    if (parts.includes(part as LookPart) && id) design = applyLook(design, id, [part as LookPart])
     else ignored.push(`look${typeof look === 'string' ? '' : `.${part}`}`)
   }
+  if (spacing && ['compact', 'balanced', 'roomy'].includes(spacing)) design = { ...design, space: spaced(design, spacing) }
+  else if (spacing !== undefined) ignored.push('spacing')
   const result = applyChanges(design, { ...rest, ...(accent === undefined ? {} : { colour: { seed: accent, ...rest.colour } }) })
   return { design: result.design, ignored: [...new Set([...ignored, ...result.ignored])] }
 }

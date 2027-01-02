@@ -8,16 +8,19 @@ import { Fields } from './Fields'
 import { Play } from './Play'
 import { Data, Reading, Says } from './Show'
 import { TroublePage } from './Trouble'
+import { looks as all, offered } from '../src/system/looks'
 import { nextAccent } from '../src/system/palette'
 
-const looks: { value: Look; label: string }[] = [{ value: 'drawn', label: 'Drawn' }, { value: 'fullColour', label: 'Full colour' }, { value: 'annotated', label: 'Annotated' }, { value: 'quiet', label: 'Quiet' }]
+// A look that isn't offered still opens with ?look=, which the tests use.
+const askedLook = Object.values(all).find((l) => l.key === new URLSearchParams(location.search).get('look'))
+const looks = [...new Set([...offered, ...(askedLook ? [askedLook] : [])])].map((l) => ({ value: l.key as Look, label: l.name }))
 const accents = [['#70CFFF', 'Ice blue'], ['#ADBFFF', 'Indigo'], ['#FEA1CA', 'Pink'], ['#F2B566', 'Amber'], ['#84D99C', 'Green'], ['#4CDBD6', 'Teal']] as const
 const pages = { around: ['Around', 'App frame, Site header, Search, Tabs, Steps, Breadcrumbs, Pages'], fields: ['Fields', 'Text field, Select, Checkbox, Switch, Time zone search, Number, Slider, One of a few, File, Colour, Button, Menu'], calendar: ['Calendar', 'Calendar, Date field, Two dates'], data: ['Data', 'Table, Line chart, Bar chart, Meters'], messages: ['Messages', 'Note, Message, Question, Dialog, Tip, Label, Progress, Loading, Empty screen'], trouble: ['When it fails', 'Nothing yet, Slow loading, Couldn’t load, Offline, No access, Not found, Signed out, Saving that fails, A part that breaks'], reading: ['Reading', 'Article, Code, Quote, Keys, Questions, Panel'], game: ['Game', 'Game menu'] } as const
 type Page = keyof typeof pages
 
 export function Demo() {
   const asked = new URLSearchParams(location.search)
-  const [look, setLook] = useState<Look>((asked.get('look') as Look) ?? 'drawn')
+  const [look, setLook] = useState<Look>((askedLook?.key as Look) ?? 'drawn')
   const [accent, setAccent] = useState(asked.get('accent') ?? '#70CFFF')
   const [mode, setMode] = useState<'light' | 'dark'>((asked.get('mode') as 'light') ?? 'light')
   const [page, setPage] = useState<Page>(asked.get('page')! in pages ? (asked.get('page') as Page) : 'around')

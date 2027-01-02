@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { blend, ratio } from '../src/system/color.js'
+import { lookIds, looks as all } from '../src/system/looks.js'
 import { tokens } from '../src/system/tokens.js'
 import { scaleFor } from '../src/Chart.js'
 import { addDays, addMonths, readDay, showDay, weeksOf } from '../src/days.js'
@@ -9,7 +10,7 @@ import { paintCode } from '../src/Read.js'
 import { findItems } from '../src/Search.js'
 import { createDesign, fontFiles, propsFor, readOptions, themeCSS, type Design, type Look } from '../src/theme.js'
 
-const looks: Look[] = ['drawn', 'fullColour', 'annotated', 'quiet']
+const looks = lookIds.map((id) => all[id].key as Look)
 afterEach(() => vi.restoreAllMocks())
 
 describe('the design', () => {
@@ -22,6 +23,15 @@ describe('the design', () => {
     expect([d.fonts.display.family, d.colour[1].seed, d.radius, d.button.height, d.button.padding, d.colour[1].background, d.colour[0].background]).toEqual(['Plus Jakarta Sans', '#4FD8D0', 10, 48, 20, 'tint', 'default'])
   })
   it('mixes looks', () => expect(createDesign({ look: { lettering: 'annotated' } })).toMatchObject({ fonts: { display: { family: 'Besley' } }, button: { base: 5 } }))
+  it('keeps every look a site may already use', () => {
+    expect(['drawn', 'fullColour', 'annotated', 'quiet'].filter((l) => !looks.includes(l as Look))).toEqual([])
+    for (const look of looks) expect(readOptions({ look }).ignored).toEqual([])
+  })
+  it('takes a step of spacing, measured from the look', () => {
+    const at = (spacing?: 'compact' | 'roomy') => createDesign({ look: 'quiet', ...(spacing ? { spacing } : {}) }).space.section
+    expect([at('compact'), at(), at('roomy')]).toEqual([28, 40, 56])
+    expect(readOptions({ spacing: 'huge' as 'roomy' }).ignored).toEqual(['spacing'])
+  })
   it('opens a file from the design site', () => expect(createDesign({ from: JSON.parse(JSON.stringify({ design: createDesign({ radius: 3 }) })) }).radius).toBe(3))
   it('leaves out what is wrong, and says so', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)

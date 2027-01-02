@@ -1,6 +1,6 @@
 // Copied from ananthvk design by tools/sync.mjs. Change it there, not here.
 import { densities, kindValues, kinds } from './defaults.js'
-import { lookIds, looks, applyLook } from './looks.js'
+import { applyLook, findLook, looks, shownLooks } from './looks.js'
 import { families, monoFamilies, family } from './fonts.js'
 import { harmonies, mostOwn } from './harmony.js'
 import { limits, mostAccents, readDesign } from './read.js'
@@ -47,7 +47,7 @@ const themeColour: Record<string, Setting> = {
 const font = (names: readonly string[], what: string): Setting => ({ type: 'string', description: `Font for ${what}. Included: ${names.join(', ')}. Any other name works if the project loads that font.` })
 
 /** Not stored in a design. It fills in many settings at once. */
-export const lookSetting: Setting = one(lookIds, `Fills in colour, lettering and shape settings at once, before anything else in the same change. ${lookIds.map((k) => `${k} is ${looks[k].name}`).join(', ')}.`)
+export const lookSetting: Setting = one(shownLooks.map((k) => looks[k].key), `Fills in colour, lettering and shape settings at once, before anything else in the same change. ${shownLooks.map((k) => `${looks[k].key} is ${looks[k].name}`).join(', ')}.`)
 
 export const settings: Setting = group({
   name: { type: 'string', maxLength: 60, description: 'Name used in the exports.' },
@@ -139,7 +139,7 @@ export function applyChanges(from: Design, changes: unknown): Change {
   if (!isObject(changes)) return { design, changed, ignored: ['(not an object)'] }
   const known = settings.properties!
   if (Object.hasOwn(changes, 'look')) {
-    const id = lookIds.find((k) => k === changes.look)
+    const id = findLook(changes.look)
     if (id) { design = applyLook(design, id); changed.push('look') } else ignored.push('look')
   }
   // A project type fills in sizes and spacing, so anything set by hand has to come after it.
