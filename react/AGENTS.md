@@ -125,6 +125,7 @@ Use one for a whole site, chosen by what the site is for. Without a choice it is
 | Move around an app | `<AppFrame>`, three to five links | A menu button on phones |
 | Move around a website | `<SiteHeader>`, two to four links | |
 | Find a page or do anything from anywhere | `<Search>`, from about ten pages or actions | |
+| Keys for what is done many times a day | `keys="C"` on its `<Button>`, and `<Shortcuts />` once on the page | A listener of your own, or a key without a button |
 | Parts of one thing | `<Tabs>` | Tabs for pages. Those are links |
 | Show how far someone is | `<Steps>` | Steps for things without an order |
 | Show how far the computer is | `<Progress>` | |
@@ -238,6 +239,15 @@ FileField also takes `maxSize` in MB. It names the file that is too large or of 
 **AppFrame, SiteHeader, SkipLink.** `name`, `links`, `current` (the href that is open) and `link={(href) => <Link to={href} />}` for a router, which `Crumbs` and `Pages` take as well. AppFrame is a bar at the bottom on phones and a sidebar on computers. Give each link `icon` in duotone and `iconOn` filled. SiteHeader needs a `<SkipLink />` before it and `id="content"` on `main`.
 
 **Search.** `items` is a list, or a function that fetches one: `{ title, hint, words, href }` for a page and `{ title, hint: 'Action', run }` for an action. `first` shows an item before anything is typed. With a router, give `run` too. It opens with Ctrl K and its button. What deletes still asks.
+
+**Shortcuts.** Put `<Shortcuts />` once in an app, such as in `end` of AppFrame. It turns the keys on, and lists all of them with `?`, Ctrl `/` and its button. `kind` is `side` (beside the page, the default), `box` or `strip`. Every part adds its own keys, so never write the list yourself:
+
+- AppFrame: G, then the number of a page. After G the links show their numbers. `letter: 'S'` on a link takes a letter in place of the number.
+- Search: Ctrl K and `/`.
+- `<Button keys="C">New service</Button>` presses that button, and shows the key in its tip. `"Ctrl Enter"` is both together, `"G S"` one after the other, and Ctrl is Command on a Mac.
+- `useShortcuts([{ keys: 'Ctrl Z', title: 'Undo', run: undo }])` is for something without a button in view. Without `run` it only lists keys that something else listens for. `showShortcuts()` opens the list, for a Help menu.
+
+Use the keys people know: C to create the main thing, Ctrl Enter to send, Ctrl Z to undo, J and K for next and previous. Take the first letter of the name when there is no familiar one. Nothing that deletes, pays or sends to others gets a single key, unless it has Undo. Keys of the browser and anything with Alt are left out, with a warning in the console. Single keys do nothing while someone types or a dialog is open, and people can turn them off in the list. Blogs and portfolios need only the Search. A list of keys for a site without other shortcuts is noise.
 
 **Tabs, Steps, Crumbs, Pages.** Tabs take `{ id, label, count, content }` and `kind` `line` (the default), `folder` or `solid`. Steps take words or `{ label, hint }`, `current` from 0, and `kind` `list` (the default), `line` for three or four short ones, or `short` for a dialog. Use one kind for a whole site. Give Pages `href` where search engines should find them.
 
