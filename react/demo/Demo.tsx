@@ -1,6 +1,6 @@
 import { SlidersHorizontal } from '@phosphor-icons/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Dialog, Messages, Search, Segments, SliderField, Theme, ThemeSwitch, type DesignOptions, type Look, type SearchItem } from '@ananthvk/ui'
+import { Button, Dialog, Messages, Search, Segments, Shortcuts, SliderField, Theme, ThemeSwitch, useShortcuts, type DesignOptions, type Look, type SearchItem } from '@ananthvk/ui'
 import { createDesign } from '@ananthvk/ui/theme'
 import { Around } from './Around'
 import { Days } from './Days'
@@ -15,8 +15,9 @@ import { nextAccent } from '../src/system/palette'
 const askedLook = Object.values(all).find((l) => l.key === new URLSearchParams(location.search).get('look'))
 const looks = [...new Set([...offered, ...(askedLook ? [askedLook] : [])])].map((l) => ({ value: l.key as Look, label: l.name }))
 const accents = [['#70CFFF', 'Ice blue'], ['#ADBFFF', 'Indigo'], ['#FEA1CA', 'Pink'], ['#F2B566', 'Amber'], ['#84D99C', 'Green'], ['#4CDBD6', 'Teal']] as const
-const pages = { around: ['Around', 'App frame, Site header, Search, Tabs, Steps, Breadcrumbs, Pages'], fields: ['Fields', 'Text field, Select, Checkbox, Switch, Time zone search, Number, Slider, One of a few, File, Colour, Button, Menu'], calendar: ['Calendar', 'Calendar, Date field, Two dates'], data: ['Data', 'Table, Line chart, Bar chart, Meters'], messages: ['Messages', 'Note, Message, Question, Dialog, Tip, Label, Progress, Loading, Empty screen'], trouble: ['When it fails', 'Nothing yet, Slow loading, Couldn’t load, Offline, No access, Not found, Signed out, Saving that fails, A part that breaks'], reading: ['Reading', 'Article, Code, Quote, Keys, Questions, Panel'], game: ['Game', 'Game menu'] } as const
+const pages = { around: ['Around', 'App frame, Site header, Search, Keyboard shortcuts, Tabs, Steps, Breadcrumbs, Pages'], fields: ['Fields', 'Text field, Select, Checkbox, Switch, Time zone search, Number, Slider, One of a few, File, Colour, Button, Menu'], calendar: ['Calendar', 'Calendar, Date field, Two dates'], data: ['Data', 'Table, Line chart, Bar chart, Meters'], messages: ['Messages', 'Note, Message, Question, Dialog, Tip, Label, Progress, Loading, Empty screen'], trouble: ['When it fails', 'Nothing yet, Slow loading, Couldn’t load, Offline, No access, Not found, Signed out, Saving that fails, A part that breaks'], reading: ['Reading', 'Article, Code, Quote, Keys, Questions, Panel'], game: ['Game', 'Game menu'] } as const
 type Page = keyof typeof pages
+export type Kind = 'side' | 'box' | 'strip'
 
 export function Demo() {
   const asked = new URLSearchParams(location.search)
@@ -32,6 +33,8 @@ export function Demo() {
   const nav = useRef<HTMLElement>(null)
   useEffect(() => { const bar = nav.current, now = bar?.querySelector<HTMLElement>('[aria-current]'); if (bar && now) bar.scrollLeft = now.offsetLeft - (bar.clientWidth - now.clientWidth) / 2 }, [page])
   const go = (p: Page) => { setPage(p); scrollTo({ top: 0, behavior: 'instant' }) }
+  const [list, setList] = useState<Kind>((['box', 'strip'] as const).find((k) => k === asked.get('keys')) ?? 'side')
+  useShortcuts([{ keys: 'D', title: mode === 'light' ? 'Switch to dark' : 'Switch to light', group: 'Anywhere', run: () => setMode(mode === 'light' ? 'dark' : 'light') }])
   const find: SearchItem[] = [
     ...Object.entries(pages).flatMap(([id, [name, parts]]) => [{ title: name, hint: 'Page', first: true, run: () => go(id as Page) }, ...parts.split(', ').map((title) => ({ title, hint: name, run: () => go(id as Page) }))]),
     ...looks.map((l) => ({ title: `Use the look ${l.label}`, hint: 'Action', words: 'theme style', run: () => setLook(l.value) })),
@@ -57,8 +60,9 @@ export function Demo() {
         </div>
       </header>
       <nav ref={nav} className="pages" aria-label="Components">{Object.entries(pages).map(([id, [name]]) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => go(id as Page)}>{name}</button>)}</nav>
-      <main key={page}>{{ around: <Around find={find} setMode={setMode} />, fields: <Fields />, calendar: <Days />, data: <Data />, messages: <Says />, trouble: <TroublePage />, reading: <Reading />, game: <Play /> }[page]}</main>
+      <main key={page}>{{ around: <Around find={find} setMode={setMode} list={list} setList={setList} />, fields: <Fields />, calendar: <Days />, data: <Data />, messages: <Says />, trouble: <TroublePage />, reading: <Reading />, game: <Play /> }[page]}</main>
       <Messages />
+      <Shortcuts kind={list} button="none" />
     </Theme>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useKeyState, useShortcuts } from './keys.js'
 import { Go, type MakeLink } from './Navigate.js'
 import { useDesign } from './ThemeArea.js'
 
@@ -11,6 +12,8 @@ export interface AppLink extends NavLink {
   iconOn?: ReactNode
   /** Something waits there. */
   count?: number
+  /** The letter to press after G, such as "S". Without it, that is the number of the link. */
+  letter?: string
 }
 /** The first thing Tab reaches. AppFrame has it already. */
 export const SkipLink = ({ to = 'content', children = 'Skip to content' }: { to?: string; children?: ReactNode }) => <a className="av-button av-skip" href={`#${to}`}>{children}</a>
@@ -36,13 +39,19 @@ export interface AppFrameProps extends Around<AppLink> {
   id?: string
   /** It is only a part of a page, such as an example. Its height then comes from what is around it. */
   inside?: boolean
+  /** G and then a number or letter opens a link, once <Shortcuts /> is on the page. After G the links show which. On, except in an example. */
+  keys?: boolean
   children: ReactNode
 }
 /** The frame of an app: its navigation, and the page. Three to five links. */
-export function AppFrame({ name, mark, links, current, link, label = 'Main', nav, end, id = 'content', inside, children }: AppFrameProps) {
+export function AppFrame({ name, mark, links, current, link, label = 'Main', nav, end, id = 'content', inside, keys = !inside, children }: AppFrameProps) {
+  const bar = useRef<HTMLElement>(null)
   const design = useDesign()
   const kind = nav ?? design?.nav ?? 'bar'
   const Main = inside ? 'div' : 'main'
+  const after = (l: AppLink, i: number) => l.letter ?? String(i + 1)
+  useShortcuts(keys && kind !== 'none' ? links.slice(0, 9).map((l, i) => ({ keys: `G ${after(l, i)}`, title: l.label, group: 'Go to', run: () => bar.current?.querySelectorAll('a')[i]?.click() })) : [])
+  const asked = useKeyState().first === 'g' && keys
   return (
     <div className="av-app-box" data-inside={inside || undefined} data-nav={kind}>
       <div className="av-app" data-nav={kind}>
@@ -50,7 +59,7 @@ export function AppFrame({ name, mark, links, current, link, label = 'Main', nav
         {kind !== 'none' && (
           <div className="av-app-side">
             <div className="av-name">{mark}<span>{name}</span></div>
-            <nav aria-label={label}>{links.map((l) => <Go key={l.href} href={l.href} link={link} aria-current={l.href === current ? 'page' : undefined}><span className="av-app-icon" aria-hidden="true">{l.href === current ? (l.iconOn ?? l.icon) : l.icon}</span><span>{l.label}</span>{l.count ? <small>{l.count}<span className="av-hidden"> waiting</span></small> : null}</Go>)}</nav>
+            <nav ref={bar} aria-label={label}>{links.map((l, i) => <Go key={l.href} href={l.href} link={link} aria-current={l.href === current ? 'page' : undefined}><span className="av-app-icon" aria-hidden="true">{l.href === current ? (l.iconOn ?? l.icon) : l.icon}</span>{asked && i < 9 && <kbd className="av-app-key" aria-hidden="true">{after(l, i).toUpperCase()}</kbd>}<span>{l.label}</span>{l.count ? <small>{l.count}<span className="av-hidden"> waiting</span></small> : null}</Go>)}</nav>
             {end && <div className="av-app-end">{end}</div>}
           </div>
         )}

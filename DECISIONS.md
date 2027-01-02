@@ -60,6 +60,11 @@ The design site itself is now built from this package. What it needed and a site
 - **Drawn and Quiet are the looks on offer**, each for a kind of site, and the guide has a table for it. It is written from the design, so it can't say something else. Sites that chose another look earlier keep it.
 - **`spacing` is a word**, compact, balanced or roomy, because a dashboard and a portfolio need different room and nobody should have to find five numbers for it. The steps are measured from the look's own spacing.
 - **Nothing older is taken from the design site.** The values for the next version come from a build that isn't live yet, and the daily update would have put the old ones back.
+- **Shortcuts add themselves.** Buttons, the search and the frame of an app each bring their keys, so the list of them can't miss one. A shortcut presses a real button, so there is always another way to do it.
+- **G and then a number, and not Ctrl or Alt with one.** Browsers use those to switch tabs. The number stands where the icon was, so nothing moves and a count stays in view.
+- **No key works until `<Shortcuts />` is on the page**, so an update never gives a site keys it didn't ask for.
+- **Keys go by their letter**, so they fit the label on any keyboard. Only a layout without that letter, such as Hindi or Greek, goes by the place of the key.
+- **Single keys can be turned off**, because they get in the way of people who speak to their computer.
 
 What the first real pages ran into:
 

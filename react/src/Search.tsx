@@ -4,6 +4,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Button } from './Button.js'
 import { SearchIcon } from './icons.js'
+import { inFront, isMac, keysWork, showShortcuts, useShortcuts } from './keys.js'
 import { useLayer } from './ThemeArea.js'
 
 export interface SearchItem {
@@ -32,7 +33,6 @@ export interface SearchProps {
   noKeys?: boolean
 }
 const never = () => () => undefined
-const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform)
 const wordsOf = (q: string) => q.toLowerCase().split(/\s+/).filter(Boolean)
 
 /** The best matches first: a title that starts with it, then one that has it, then anything else. */
@@ -64,7 +64,7 @@ export function Search({ items, placeholder = 'Search', button = 'words', open, 
     let old = false
     if (!failed) setQuery('')
     setFailed(false)
-    Promise.resolve().then(() => (typeof items === 'function' ? items() : items)).then((x) => { if (!old) setAll(x) }, () => { if (!old) setFailed(true) })
+    Promise.resolve().then(() => (typeof items === 'function' ? items() : items)).then((x) => { if (!old) setAll(keysWork() && matchMedia('(any-hover: hover)').matches ? [...x, { title: 'Keyboard shortcuts', hint: 'Help', words: 'keys hotkeys', run: showShortcuts }] : x) }, () => { if (!old) setFailed(true) })
     return () => { old = true }
     // The list is read once each time it opens, so that it doesn't change under someone's hands.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,13 +73,15 @@ export function Search({ items, placeholder = 'Search', button = 'words', open, 
   toggle.current = () => put(!shown)
   const isOpen = useRef(shown)
   isOpen.current = shown
+  // With <Shortcuts /> on the page, / opens it too and both are in the list.
+  useShortcuts(noKeys ? [] : [{ keys: 'Ctrl K', title: 'Search', group: 'Anywhere' }, { keys: '/', title: 'Search', group: 'Anywhere', run: () => put(true) }])
   useEffect(() => {
     if (noKeys) return
     const key = (e: KeyboardEvent) => {
       // A text editor that already used Ctrl K keeps it, and another open dialog stays in front.
       if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.defaultPrevented) return
       // A message counts as a dialog too, but nothing is behind it. One that is closing is still in the page for a moment, and is in nobody's way.
-      if (!isOpen.current && document.querySelector(':is([role=dialog], [role=alertdialog]):not(.av-toast, [data-closed]), dialog:modal')) return
+      if (!isOpen.current && inFront()) return
       e.preventDefault()
       toggle.current()
     }
