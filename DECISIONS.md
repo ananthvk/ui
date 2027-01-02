@@ -76,6 +76,10 @@ What the first real pages ran into:
 - **The board has no fixed limit any more**, only what the window has room for, up to 760px. On a phone there is always room for two lines about the round, so that words that wrap don't move the board under a finger.
 - **Messages go to the top on a phone while a dialog is open.** The dialog comes from the bottom there, and they covered its fields and buttons.
 
+For agents:
+
+- **The guide says what belongs to a finished site**, because agents stopped at the parts and left out the rest. It says it in full and doesn't send them to a website for it, so an installed version never changes what it asks for.
+
 ## Publishing
 
 - **Merging a higher version is the release.** The action tests, packs and hands it to npm. It does nothing when npm already has that version.
